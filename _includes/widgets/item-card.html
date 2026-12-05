@@ -1,0 +1,21 @@
+{% if include.href %}<a class="item-card-link" href="{{ include.href }}">{% endif %}
+<div class="item-card">
+  <style>
+    {% if include.layout == "horizontal" %}
+    .item-card {
+      flex-direction: row;
+    }
+
+    .item-card .content h4 {
+      align-self: start;
+    }
+    {% endif %}
+  </style>
+
+  <img src="{{ include.image_src }}" alt="{{ include.image_alt }}">
+  <div class="content">
+    <h4>{{ include.title }}</h4>
+    <p>{{ include.description }}</p>
+  </div>
+</div>
+{% if include.href %}</a>{% endif %}

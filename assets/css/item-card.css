@@ -1,0 +1,35 @@
+.item-card {
+  display: flex;
+  background-color: var(--surface-container-high);
+  border-radius: var(--rounding-regular);
+  gap: var(--spacing-small);
+}
+
+.item-card img {
+  border-radius: var(--rounding-regular);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  width: 8rem;
+}
+
+.item-card .content {
+  display: flex;
+  flex-direction: column;
+  margin: var(--spacing-small);
+  gap: var(--spacing-smaller);
+}
+
+.item-card .content p {
+  font-size: var(--font-size-small);
+  color: var(--on-surface-variant);
+}
+
+.item-card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.item-card-link:hover .item-card h4 {
+  text-decoration: underline;
+}
