@@ -47,6 +47,12 @@
 }
 
 @font-face {
+  font-family: Chango;
+  src: url("/assets/fonts/Chango.woff");
+  font-display: block;
+}
+
+@font-face {
   font-family: GoogleFlex-Regular;
   src: url("/assets/fonts/NotoSans-Regular.woff");
   font-display: block;
@@ -129,7 +135,7 @@ a:visited, a:visited code {
 
 h1, h2, h3, h4, h5 {
   color: var(--on-surface);
-  font-family: GoogleFlex-Medium;
+  font-family: Chango;
 }
 
 h4 {

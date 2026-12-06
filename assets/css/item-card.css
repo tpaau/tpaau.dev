@@ -9,6 +9,7 @@
 }
 
 .item-card-link:hover .item-card {
+  border-radius: var(--rounding-large);
   transform: translateY(-0.2rem);
   box-shadow: var(--elevation-4);
 }
@@ -18,6 +19,11 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   width: 8rem;
+  transition: all 300ms var(--easing-standard);
+}
+
+.item-card-link:hover img {
+  border-radius: var(--rounding-large);
 }
 
 .item-card .content {
