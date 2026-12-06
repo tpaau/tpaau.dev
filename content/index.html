@@ -18,7 +18,7 @@ js: [code-with-copy, item-tooltip]
 
     .section-label {
       color: var(--secondary);
-      font-size: var(--font-size-smaller);
+      font-size: var(--font-size-small);
     }
 
     .section-head {
@@ -101,24 +101,8 @@ js: [code-with-copy, item-tooltip]
 
     .site-badge {
       align-self: center;
-      background-color: transparent;
       color: var(--on-surface-variant);
-    }
-
-    .site-badge:hover {
-      background-color: color-mix(
-        in srgb,
-        var(--on-surface-variant) var(--hover-state-layer-opacity),
-        transparent
-      );
-    }
-
-    .site-badge:active {
-      background-color: color-mix(
-        in srgb,
-        var(--on-surface-variant) var(--pressed-state-layer-opacity),
-        transparent
-      );
+      font-size: var(--font-size-small);
     }
 
     .socials button {
@@ -139,11 +123,6 @@ js: [code-with-copy, item-tooltip]
       border-bottom-right-radius: 1rem;
     }
 
-    #pubkey-download {
-      align-self: center;
-      text-align: center;
-    }
-
     .pfp {
       clip-path: url(#cookie7-clip);
       align-self: center;
@@ -151,8 +130,14 @@ js: [code-with-copy, item-tooltip]
 
     .button-row {
       display: flex;
+      flex-wrap: wrap;
       gap: var(--spacing-smaller);
-      align-self: center;
+      align-self: stretch;
+    }
+
+    .button-row button {
+      width: auto;
+      flex: 1 1 auto;
     }
 
     .shape-holder {
@@ -289,8 +274,14 @@ js: [code-with-copy, item-tooltip]
             <p class="icon filled">mail</p>
             <p>Mail</p>
           </button>
+          <button
+            class="small rounded tonal-primary"
+            onclick="location.href='/keys/tpaau.pub'"
+          >
+            <p class="icon filled">key</p>
+            <p>Download public key</p>
+          </button>
         </div>
-        <p id="pubkey-download"><a href="/keys/tpaau.pub">Download public key</a></p>
       </div>
     </div>
     <div class="card-column">
@@ -389,6 +380,6 @@ js: [code-with-copy, item-tooltip]
         {% include widgets/logo.html logo="twitter" size=20 %}
       </button>
     </div>
-    <button class="extra-small site-badge" onclick="location.href='/'">tpaau.dev</button>
+    <p class="site-badge">tpaau.dev</p>
   </div>
 </div>

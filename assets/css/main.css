@@ -161,6 +161,7 @@ h4 {
 button {
   display: flex;
   align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: background-color 100ms var(--easing-standard);
   border: 0px;
@@ -177,6 +178,7 @@ button .icon {
 
 button p {
   margin: 0;
+  line-height: 1;
 }
 
 button.extra-small {
