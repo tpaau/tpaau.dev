@@ -73,6 +73,10 @@ js: [code-with-copy, item-tooltip]
       align-self: center;
     }
 
+    .pfp-column p {
+      color: var(--on-surface-variant);
+    }
+
     .pfp-card img {
       flex-shrink: 0;
     }
@@ -131,7 +135,7 @@ js: [code-with-copy, item-tooltip]
     .button-row {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--spacing-smaller);
+      gap: var(--spacing-small);
       align-self: stretch;
     }
 
@@ -209,7 +213,7 @@ js: [code-with-copy, item-tooltip]
     .blog-fab {
       position: absolute;
       left: 50%;
-      bottom: var(--spacing-regular);
+      bottom: var(--spacing-small);
       transform: translateX(-50%);
       box-shadow: var(--elevation-3);
     }
@@ -234,6 +238,7 @@ js: [code-with-copy, item-tooltip]
 
       #content {
         min-width: 25rem;
+        max-width: 38rem;
         overflow-x: auto;
         padding: var(--spacing-regular);
       }
@@ -250,7 +255,7 @@ js: [code-with-copy, item-tooltip]
         <div class="pfp-column">
           <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150">
           <h1>Hi, I'm tpaau!</h1>
-          <p>Hobbyist software dev from Poland, SCP fan, weeb.</p>
+          <p>Hobbyist software dev from Poland, SCP fan, and weeb.</p>
         </div>
         <div class="button-row">
           <button
@@ -336,7 +341,7 @@ js: [code-with-copy, item-tooltip]
           class="small rounded tonal-secondary blog-fab"
         >
           <p class="icon filled">arrow_forward</p>
-          All posts
+          See all
         </button>
       </div>
     </div>
@@ -370,13 +375,25 @@ js: [code-with-copy, item-tooltip]
 
   <div id="socials-footer">
     <div class="socials">
-      <button href="{{ site.mastodon_url }}" class="extra-small tonal-tertiary" aria-label="Mastodon profile URL">
+      <button
+        onclick="location.href='{{ site.mastodon_url }}'"
+        class="extra-small tonal-tertiary"
+        aria-label="Mastodon profile URL"
+      >
         {% include widgets/logo.html logo="mastodon" size=20 %}
       </button>
-      <button href="{{ site.bsky_url }}" class="extra-small tonal-tertiary" aria-label="Bluesky profile URL">
+      <button
+        onclick="location.href='{{ site.bsky_url }}'"
+        class="extra-small tonal-tertiary"
+        aria-label="Bluesky profile URL"
+      >
         {% include widgets/logo.html logo="bluesky" size=20 %}
       </button>
-      <button href="{{ site.twitter_url }}" class="extra-small tonal-tertiary" aria-label="Twitter profile URL">
+      <button
+        onclick="location.href='{{ site.twitter_url }}'"
+        class="extra-small tonal-tertiary"
+        aria-label="Twitter profile URL"
+      >
         {% include widgets/logo.html logo="twitter" size=20 %}
       </button>
     </div>
