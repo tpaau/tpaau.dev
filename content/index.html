@@ -68,9 +68,28 @@ js: [code-with-copy, item-tooltip]
       gap: var(--spacing-regular);
     }
 
+    .pfp-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-regular);
+      min-width: 0;
+    }
+
+    .pfp-card {
+      container: pfp / inline-size;
+    }
+
+    @container pfp (min-width: 31rem) {
+      .pfp-column {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
     .pfp-column h1 {
       margin: 0;
       align-self: center;
+      white-space: nowrap;
     }
 
     .pfp-column p {
@@ -254,8 +273,10 @@ js: [code-with-copy, item-tooltip]
       <div class="card pfp-card">
         <div class="pfp-column">
           <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150">
-          <h1>Hi, I'm tpaau!</h1>
-          <p>Hobbyist software dev from Poland, SCP fan, and weeb.</p>
+          <div class="pfp-info">
+            <h1>Hi, I'm tpaau!</h1>
+            <p>Hobbyist software dev from Poland, SCP fan, and weeb.</p>
+          </div>
         </div>
         <div class="button-row">
           <button
