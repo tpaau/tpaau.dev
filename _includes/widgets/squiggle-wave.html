@@ -1,0 +1,121 @@
+{% comment %}
+  Animated sine-wave divider.
+
+  Params (all optional):
+    height     - CSS height of the widget          (default "1.25rem")
+    wavelength - wave period in px                 (default 120)
+    amplitude  - half-height of the wave in viewBox
+                 units of a 48-unit-tall box; the
+                 rendered height scales with
+                 `height`                    (default 14)
+    stroke     - line weight in px                 (default 3)
+
+  Example:
+    {% include widgets/squiggle-wave.html height="10px" wavelength="40" %}
+{% endcomment %}
+
+{% assign squiggle_height = include.height | default: "1.25rem" %}
+{% assign squiggle_wavelength = include.wavelength | default: 120 %}
+{% assign squiggle_amplitude = include.amplitude | default: 14 %}
+{% assign squiggle_stroke = include.stroke | default: 3 %}
+
+<div
+  class="squiggle"
+  data-wavelength="{{ squiggle_wavelength }}"
+  data-amplitude="{{ squiggle_amplitude }}"
+  style="height: {{ squiggle_height }};"
+>
+  <style>
+    .squiggle {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .squiggle svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .squiggle svg path {
+      fill: none;
+      stroke: var(--secondary);
+      stroke-width: {{ squiggle_stroke }};
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      /* keep the stroke weight constant despite the non-uniform viewBox fit */
+      vector-effect: non-scaling-stroke;
+    }
+  </style>
+
+  <!-- SMIL d-morph through 16 phase frames: a sine travels left while the
+       endpoints stay pinned in x at the box edges and ride the wave's phase in
+       y, so the round caps sway with the wave. The script below rebuilds the
+       frames for the holder's measured width, keeping the wavelength at the
+       requested px value and the caps on the container's own edges. Bootstrap
+       markup (366-wide frames) shows before JS runs and for no-JS visitors. -->
+  <svg viewBox="0 0 366 48" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M 3 24.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00">
+      <animate
+        attributeName="d"
+        dur="2.4s"
+        calcMode="linear"
+        repeatCount="indefinite"
+        values="M 3 24.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00;M 3 18.64 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29;M 3 14.10 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80;M 3 11.07 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29;M 3 10.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00;M 3 11.07 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58;M 3 14.10 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00;M 3 18.64 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58;M 3 24.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00;M 3 29.36 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29;M 3 33.90 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80;M 3 36.93 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29;M 3 38.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00;M 3 36.93 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58 q 15 -6.01 30 -18.29 q 15 -11.37 30 -7.58 q 15 6.01 30 18.29 q 15 11.37 30 7.58;M 3 33.90 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00 q 15 -9.90 30 -19.80 q 15 -8.20 30 -0.00 q 15 9.90 30 19.80 q 15 8.20 30 0.00;M 3 29.36 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58 q 15 -12.28 30 -18.29 q 15 -3.79 30 7.58 q 15 12.28 30 18.29 q 15 3.79 30 -7.58;M 3 24.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00"
+      />
+    </path>
+  </svg>
+
+  <script>
+    // Rebuild the wave frames from the holder's measured width so the
+    // wavelength stays at the requested px value in every section (viewBox
+    // width == container px keeps x-scale at 1) and the round caps land on the
+    // container's own edges. SMIL isn't covered by CSS prefers-reduced-motion;
+    // those users keep the static frame.
+    document.querySelectorAll(".squiggle").forEach((holder) => {
+      if (holder.dataset.ready) return;
+      holder.dataset.ready = "1";
+
+      const svg = holder.querySelector("svg");
+      const path = svg.querySelector("path");
+      const anim = svg.querySelector("animate");
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const lam = Number(holder.dataset.wavelength) || 120;
+      const amp = Number(holder.dataset.amplitude) || 14;
+
+      const build = () => {
+        const w = Math.round(holder.getBoundingClientRect().width);
+        if (!w) return;
+
+        const mid = 24, inset = 3;
+        const span = w - 2 * inset;
+        const segs = Math.max(6, Math.round(span / (lam / 4)));
+        const seg = span / segs;
+        const y = (x, th) => mid - amp * Math.sin((2 * Math.PI * x) / lam + th);
+
+        const frames = [];
+        for (let k = 0; k <= 16; k++) {
+          const th = (2 * Math.PI * (k % 16)) / 16;
+          const pts = [];
+          for (let i = 0; i <= segs; i++) pts.push(y(i * seg, th));
+          let d = `M ${inset} ${pts[0].toFixed(2)}`;
+          for (let i = 0; i < segs; i++) {
+            const crest = y(i * seg + seg / 2, th);
+            const ctrl = 2 * crest - (pts[i] + pts[i + 1]) / 2;
+            const half = (seg / 2).toFixed(2);
+            d += ` q ${half} ${(ctrl - pts[i]).toFixed(2)} ${seg.toFixed(2)} ${(pts[i + 1] - pts[i]).toFixed(2)}`;
+          }
+          frames.push(d);
+        }
+
+        svg.setAttribute("viewBox", `0 0 ${w} 48`);
+        path.setAttribute("d", frames[0]);
+        if (!reduce) anim.setAttribute("values", frames.join(";"));
+      };
+
+      build();
+      new ResizeObserver(build).observe(holder);
+      if (reduce) svg.pauseAnimations();
+    });
+  </script>
+</div>

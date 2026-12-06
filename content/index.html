@@ -21,6 +21,16 @@ js: [code-with-copy, item-tooltip]
       font-size: var(--font-size-smaller);
     }
 
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-regular);
+    }
+
+    .section-head .squiggle {
+      flex: 1;
+    }
+
     #card-row, .card-column {
       display: flex;
       gap: var(--spacing-large);
@@ -254,7 +264,10 @@ js: [code-with-copy, item-tooltip]
     </div>
     <div class="card-column">
       <div class="invisible-section blog-section">
-        <p class="section-label">Blog</p>
+        <div class="section-head">
+          <p class="section-label">Blog</p>
+          {% include widgets/squiggle-wave.html height="10px" wavelength="40" %}
+        </div>
         <div class="blog-clip">
         {%- assign latest_post = site.posts | first -%}
         {% if latest_post %}
@@ -308,7 +321,10 @@ js: [code-with-copy, item-tooltip]
   </div>
 
   <div id="projects-section" class="invisible-section">
-    <p class="section-label">Projects</p>
+    <div class="section-head">
+      <p class="section-label">Projects</p>
+      {% include widgets/squiggle-wave.html height="10px" wavelength="40" %}
+    </div>
     <div class="items-grid">
       {% include
         /widgets/item-card.html
