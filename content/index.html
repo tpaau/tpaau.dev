@@ -161,12 +161,6 @@ js: [code-with-copy, item-tooltip]
       gap: var(--spacing-regular);
     }
 
-    @media (max-width: 46rem) {
-      .items-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     /* Left column owns the row height; the blog column hangs off it at the
        same height (absolute), so its content clips to the PFP card. */
     #card-row {
@@ -208,6 +202,31 @@ js: [code-with-copy, item-tooltip]
       bottom: var(--spacing-regular);
       transform: translateX(-50%);
       box-shadow: var(--elevation-3);
+    }
+
+    @media (max-width: 52rem) {
+      .items-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #card-row {
+        flex-direction: column;
+      }
+
+      #card-row > .card-column {
+        width: 100%;
+      }
+
+      #card-row > .card-column:last-child {
+        position: static;
+        height: auto;
+      }
+
+      #content {
+        min-width: 25rem;
+        overflow-x: auto;
+        padding: var(--spacing-regular);
+      }
     }
   </style>
 
@@ -342,12 +361,5 @@ js: [code-with-copy, item-tooltip]
         hoverable=true
       %}
     </div>
-    <button
-      onclick="location.href='/projects'"
-      class="small rounded tonal-secondary"
-    >
-      <p class="icon filled">arrow_forward</p>
-      All projects
-    </button>
   </div>
 </div>
