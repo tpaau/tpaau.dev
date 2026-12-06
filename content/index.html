@@ -84,32 +84,59 @@ js: [code-with-copy, item-tooltip]
       min-width: 0;
     }
 
-    .profiles {
+    .socials {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--spacing-small);
+      gap: 0.125rem;
       justify-content: center;
     }
 
-    .pressable-icon {
+    #socials-footer {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: var(--spacing-smaller);
-      color: var(--tertiary);
-      text-decoration: none;
+      gap: var(--spacing-small);
+      margin-top: var(--spacing-regular);
     }
 
-    .pressable-icon svg {
-      fill: currentColor;
-      transition:
-        transform 200ms var(--easing-standard),
-        filter 200ms var(--easing-standard);
+    .site-badge {
+      align-self: center;
+      background-color: transparent;
+      color: var(--on-surface-variant);
     }
 
-    .pressable-icon:hover svg {
-      filter: var(--drop-shadow);
-      transform: translateY(-0.2rem);
+    .site-badge:hover {
+      background-color: color-mix(
+        in srgb,
+        var(--on-surface-variant) var(--hover-state-layer-opacity),
+        transparent
+      );
+    }
+
+    .site-badge:active {
+      background-color: color-mix(
+        in srgb,
+        var(--on-surface-variant) var(--pressed-state-layer-opacity),
+        transparent
+      );
+    }
+
+    .socials button {
+      border-radius: 0.25rem;
+    }
+
+    .socials button svg {
+      fill: var(--on-tertiary-container);
+    }
+
+    .socials > :first-child {
+      border-top-left-radius: 1rem;
+      border-bottom-left-radius: 1rem;
+    }
+
+    .socials > :last-child {
+      border-top-right-radius: 1rem;
+      border-bottom-right-radius: 1rem;
     }
 
     #pubkey-download {
@@ -161,8 +188,6 @@ js: [code-with-copy, item-tooltip]
       gap: var(--spacing-regular);
     }
 
-    /* Left column owns the row height; the blog column hangs off it at the
-       same height (absolute), so its content clips to the PFP card. */
     #card-row {
       position: relative;
     }
@@ -240,18 +265,7 @@ js: [code-with-copy, item-tooltip]
         <div class="pfp-column">
           <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150">
           <h1>Hi, I'm tpaau!</h1>
-          <p>Just a hobbyist software dev from Poland doing all sorts of projects.</p>
-        </div>
-        <div class="profiles">
-          <a href="{{ site.mastodon_url }}" class="pressable-icon" aria-label="Mastodon profile URL">
-            {% include widgets/logo.html logo="mastodon" size=24 %}
-          </a>
-          <a href="{{ site.bsky_url }}" class="pressable-icon" aria-label="Bluesky profile URL">
-            {% include widgets/logo.html logo="bluesky" size=24 %}
-          </a>
-          <a href="{{ site.twitter_url }}" class="pressable-icon" aria-label="Twitter profile URL">
-            {% include widgets/logo.html logo="twitter" size=24 %}
-          </a>
+          <p>Hobbyist software dev from Poland, SCP fan, weeb.</p>
         </div>
         <div class="button-row">
           <button
@@ -361,5 +375,20 @@ js: [code-with-copy, item-tooltip]
         hoverable=true
       %}
     </div>
+  </div>
+
+  <div id="socials-footer">
+    <div class="socials">
+      <button href="{{ site.mastodon_url }}" class="extra-small tonal-tertiary" aria-label="Mastodon profile URL">
+        {% include widgets/logo.html logo="mastodon" size=20 %}
+      </button>
+      <button href="{{ site.bsky_url }}" class="extra-small tonal-tertiary" aria-label="Bluesky profile URL">
+        {% include widgets/logo.html logo="bluesky" size=20 %}
+      </button>
+      <button href="{{ site.twitter_url }}" class="extra-small tonal-tertiary" aria-label="Twitter profile URL">
+        {% include widgets/logo.html logo="twitter" size=20 %}
+      </button>
+    </div>
+    <button class="extra-small site-badge" onclick="location.href='/'">tpaau.dev</button>
   </div>
 </div>
