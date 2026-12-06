@@ -2,10 +2,10 @@
 layout: minimal
 permalink: /
 css: [code-with-copy, tooltip, item-card]
-js: [code-with-copy]
+js: [code-with-copy, item-tooltip]
 ---
 
-<div id="card-row">
+<div id="content">
   <style>
     h4, p {
       margin: 0;
@@ -16,16 +16,24 @@ js: [code-with-copy]
       align-self: end;
     }
 
-    #card-row, .card-column {
-      display: flex;
-      gap: var(--spacing-small);
+    .section-label {
+      color: var(--secondary);
+      font-size: var(--font-size-smaller);
     }
 
-    #card-row {
+    #card-row, .card-column {
+      display: flex;
+      gap: var(--spacing-large);
+    }
+
+    #content {
       width: 100%;
       max-width: 48rem;
       margin: auto;
       box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-large);
     }
 
     .card-column {
@@ -38,7 +46,7 @@ js: [code-with-copy]
       display: flex;
       flex-direction: column;
       gap: var(--spacing-regular);
-      border-radius: var(--rounding-regular);
+      border-radius: var(--rounding-large);
       padding: var(--spacing-regular);
       background-color: var(--surface-container);
       box-shadow: var(--elevation-2);
@@ -52,6 +60,7 @@ js: [code-with-copy]
 
     .pfp-column h1 {
       margin: 0;
+      align-self: center;
     }
 
     .pfp-card img {
@@ -129,59 +138,178 @@ js: [code-with-copy]
         }
       }
     }
+
+    .invisible-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-regular);
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--spacing-regular);
+    }
+
+    @media (max-width: 46rem) {
+      .items-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left column owns the row height; the blog column hangs off it at the
+       same height (absolute), so its content clips to the PFP card. */
+    #card-row {
+      position: relative;
+    }
+
+    #card-row > .card-column {
+      width: calc((100% - var(--spacing-large)) / 2);
+      flex: none;
+    }
+
+    #card-row > .card-column:last-child {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+
+    .blog-section {
+      position: relative;
+      height: 100%;
+    }
+
+    .blog-clip {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-regular);
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      /* Extend the clip box 1rem above the first card (content pushed back by
+         padding) so the tooltip can pop out over the card's top edge. */
+      margin-top: calc(-1 * var(--spacing-regular));
+      padding-top: var(--spacing-regular);
+      mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+    }
+
+    .blog-fab {
+      position: absolute;
+      left: 50%;
+      bottom: var(--spacing-small);
+      transform: translateX(-50%);
+      box-shadow: var(--elevation-3);
+    }
   </style>
 
   <div class="shape-holder" aria-hidden="true">
     {% include shapes/cookie7.svg %}
   </div>
 
-  <div class="card-column">
-    <div class="card pfp-card">
-      <div class="pfp-column">
-        <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150">
-        <h1>Hi, I'm tpaau!</h1>
-        <p>Just a hobbyist software dev from Poland doing all sorts of projects.</p>
+  <div id="card-row">
+    <div class="card-column">
+      <div class="card pfp-card">
+        <div class="pfp-column">
+          <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150">
+          <h1>Hi, I'm tpaau!</h1>
+          <p>Just a hobbyist software dev from Poland doing all sorts of projects.</p>
+        </div>
+        <div class="profiles">
+          <a href="{{ site.mastodon_url }}" class="pressable-icon" aria-label="Mastodon profile URL">
+            {% include widgets/logo.html logo="mastodon" size=24 %}
+          </a>
+          <a href="{{ site.bsky_url }}" class="pressable-icon" aria-label="Bluesky profile URL">
+            {% include widgets/logo.html logo="bluesky" size=24 %}
+          </a>
+          <a href="{{ site.twitter_url }}" class="pressable-icon" aria-label="Twitter profile URL">
+            {% include widgets/logo.html logo="twitter" size=24 %}
+          </a>
+        </div>
+        <div class="button-row">
+          <button
+            class="small rounded filled-primary"
+            onclick="location.href='{{ site.github_url }}'"
+          >
+            <p class="icon filled">code</p>
+            <p>GitHub</p>
+          </button>
+          <button
+            class="small rounded tonal-primary"
+            onclick="location.href='{{ site.signal_url }}'"
+          >
+            <p class="icon filled">send</p>
+            <p>Signal</p>
+          </button>
+          <button
+            class="small rounded tonal-primary"
+            onclick="location.href='/mailto:{{ site.mail }}'"
+          >
+            <p class="icon filled">mail</p>
+            <p>Mail</p>
+          </button>
+        </div>
+        <p id="pubkey-download"><a href="/keys/tpaau.pub">Download public key</a></p>
       </div>
-      <div class="profiles">
-        <a href="{{ site.mastodon_url }}" class="pressable-icon" aria-label="Mastodon profile URL">
-          {% include widgets/logo.html logo="mastodon" size=24 %}
-        </a>
-        <a href="{{ site.bsky_url }}" class="pressable-icon" aria-label="Bluesky profile URL">
-          {% include widgets/logo.html logo="bluesky" size=24 %}
-        </a>
-        <a href="{{ site.twitter_url }}" class="pressable-icon" aria-label="Twitter profile URL">
-          {% include widgets/logo.html logo="twitter" size=24 %}
-        </a>
+    </div>
+    <div class="card-column">
+      <div class="invisible-section blog-section">
+        <p class="section-label">Blog</p>
+        <div class="blog-clip">
+        {%- assign latest_post = site.posts | first -%}
+        {% if latest_post %}
+          {%- capture post_desc -%}{{ latest_post.date | date: "%b %-d, %Y" }} · {{ latest_post.description }}{%- endcapture -%}
+          {% include
+            /widgets/item-card.html
+            title=latest_post.title
+            description=post_desc
+            image_src=latest_post.image
+            image_alt=latest_post.image-alt
+            layout="horizontal"
+            href=latest_post.url
+          %}
+        {% endif %}
+        {%- assign latest_post = site.posts | first -%}
+        {% if latest_post %}
+          {%- capture post_desc -%}{{ latest_post.date | date: "%b %-d, %Y" }} · {{ latest_post.description }}{%- endcapture -%}
+          {% include
+            /widgets/item-card.html
+            title=latest_post.title
+            description=post_desc
+            image_src=latest_post.image
+            image_alt=latest_post.image-alt
+            layout="horizontal"
+            href=latest_post.url
+          %}
+        {% endif %}
+        {%- assign latest_post = site.posts | first -%}
+        {% if latest_post %}
+          {%- capture post_desc -%}{{ latest_post.date | date: "%b %-d, %Y" }} · {{ latest_post.description }}{%- endcapture -%}
+          {% include
+            /widgets/item-card.html
+            title=latest_post.title
+            description=post_desc
+            image_src=latest_post.image
+            image_alt=latest_post.image-alt
+            layout="horizontal"
+            href=latest_post.url
+          %}
+        {% endif %}
+        </div>
+        <button
+          onclick="location.href='/blog'"
+          class="small rounded tonal-secondary blog-fab"
+        >
+          <p class="icon filled">arrow_forward</p>
+          All posts
+        </button>
       </div>
-      <div class="button-row">
-        <button
-          class="small rounded filled-primary"
-          onclick="location.href='{{ site.github_url }}'"
-        >
-          <p class="icon filled">code</p>
-          <p>GitHub</p>
-        </button>
-        <button
-          class="small rounded tonal-primary"
-          onclick="location.href='{{ site.signal_url }}'"
-        >
-          <p class="icon filled">send</p>
-          <p>Signal</p>
-        </button>
-        <button
-          class="small rounded tonal-primary"
-          onclick="location.href='/mailto:{{ site.mail }}'"
-        >
-          <p class="icon filled">mail</p>
-          <p>Mail</p>
-        </button>
-      </div>
-      <p id="pubkey-download"><a href="/keys/tpaau.pub">Download public key</a></p>
     </div>
   </div>
-  <div class="card-column">
-    <div class="card">
-      <p>Projects</p>
+
+  <div id="projects-section" class="invisible-section">
+    <p class="section-label">Projects</p>
+    <div class="items-grid">
       {% include
         /widgets/item-card.html
         title="Chilen"
@@ -190,36 +318,22 @@ js: [code-with-copy]
         layout="horizontal"
         href="https://chilen.dev"
       %}
-      <button
-        onclick="location.href='/projects'"
-        class="small rounded tonal-secondary"
-      >
-        <p class="icon filled">arrow_forward</p>
-        All projects
-      </button>
+      {% include
+        /widgets/item-card.html
+        title="Chilen"
+        description="Fully offline, blazingly fast player for your music library. Built with Rust and Iced."
+        image_src="https://chilen.dev/assets/screenshots/dark/home.webp"
+        layout="horizontal"
+        href="https://chilen.dev"
+        hoverable=true
+      %}
     </div>
-    <div class="card">
-      <p>Blog</p>
-      {%- assign latest_post = site.posts | first -%}
-      {% if latest_post %}
-        {%- capture post_desc -%}{{ latest_post.date | date: "%b %-d, %Y" }} · {{ latest_post.description }}{%- endcapture -%}
-        {% include
-          /widgets/item-card.html
-          title=latest_post.title
-          description=post_desc
-          image_src=latest_post.image
-          image_alt=latest_post.image-alt
-          layout="horizontal"
-          href=latest_post.url
-        %}
-      {% endif %}
-      <button
-        onclick="location.href='/blog'"
-        class="small rounded tonal-secondary"
-      >
-        <p class="icon filled">arrow_forward</p>
-        All posts
-      </button>
-    </div>
+    <button
+      onclick="location.href='/projects'"
+      class="small rounded tonal-secondary"
+    >
+      <p class="icon filled">arrow_forward</p>
+      All projects
+    </button>
   </div>
 </div>

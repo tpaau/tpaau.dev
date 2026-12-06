@@ -161,6 +161,7 @@ button {
   cursor: pointer;
   transition: background-color 100ms var(--easing-standard);
   border: 0px;
+  font-family: inherit;
 }
 
 button:disabled {
@@ -184,6 +185,16 @@ button.medium {
 
 button.medium .icon {
   font-size: 1.5rem;
+}
+
+button.small {
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 1rem;
+}
+
+button.small .icon {
+  font-size: 1.25rem;
 }
 
 button.filled-primary {

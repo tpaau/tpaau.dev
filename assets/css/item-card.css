@@ -1,8 +1,16 @@
 .item-card {
+  position: relative;
   display: flex;
-  background-color: var(--surface-container-high);
+  background-color: var(--surface-container);
   border-radius: var(--rounding-regular);
   gap: var(--spacing-small);
+  box-shadow: var(--elevation-2);
+  transition: all 300ms var(--easing-standard);
+}
+
+.item-card-link:hover .item-card {
+  transform: translateY(-0.2rem);
+  box-shadow: var(--elevation-4);
 }
 
 .item-card img {
@@ -15,13 +23,49 @@
 .item-card .content {
   display: flex;
   flex-direction: column;
-  margin: var(--spacing-small);
-  gap: var(--spacing-smaller);
+  margin: var(--spacing-regular);
+  gap: var(--spacing-small);
+  flex: 1;
+  min-width: 0;
+}
+
+.item-card .content .heading-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: var(--spacing-small);
+}
+
+.item-card .content .heading-row h4 {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .item-card .content p {
   font-size: var(--font-size-small);
   color: var(--on-surface-variant);
+}
+
+.item-card .content .heading-row .icon {
+  align-self: flex-start;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--on-surface);
+  font-size: var(--icon-size-regular);
+  border-radius: 100%;
+  transition: 200ms all var(--easing-standard);
+}
+
+.item-card-link:hover .item-card .content .heading-row .icon {
+  background-color: var(--on-primary-container);
+  color: var(--primary-container);
+  transform: translateX(0.2rem) translateY(-0.2rem);
 }
 
 .item-card-link {
@@ -30,6 +74,25 @@
   color: inherit;
 }
 
-.item-card-link:hover .item-card h4 {
-  text-decoration: underline;
+.item-card .content .heading-row .tooltip {
+  top: calc(var(--spacing-regular) - 1.5rem - var(--spacing-smaller));
+  /* Centered on the visible (elided) title, horizontal layout only:
+     title-column left = image (8rem) + card gap + content margin; the column
+     width = card - that - content margin - heading gap (1rem) - icon (2rem). */
+  left: calc(
+    8rem + var(--spacing-small) + var(--spacing-regular) +
+      (100% - 8rem - var(--spacing-small) - 3 * var(--spacing-regular) - 2rem) / 2
+  );
+  transform: translateX(-50%);
+  /* Cap to twice the room on the tighter (right) side of the centered column,
+     so the chip can never cross the card's edge. */
+  max-width: calc(100% - 6rem - var(--spacing-small) + var(--spacing-regular));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+}
+
+.item-card-link:hover .item-card.title-elided .tooltip {
+  opacity: 1;
+  transition: opacity 150ms var(--easing-emphasized-decelerate) 1000ms;
 }

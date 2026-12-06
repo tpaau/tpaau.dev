@@ -14,7 +14,11 @@
 
   <img src="{{ include.image_src }}" alt="{{ include.image_alt }}">
   <div class="content">
-    <h4>{{ include.title }}</h4>
+    <div class="heading-row">
+      <h4>{{ include.title }}</h4>
+      <p class="icon filled">arrow_outward</p>
+      {% include widgets/tooltip.html content=include.title %}
+    </div>
     <p>{{ include.description }}</p>
   </div>
 </div>

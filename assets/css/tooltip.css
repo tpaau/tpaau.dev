@@ -9,7 +9,7 @@
   color: var(--inverse-on-surface);
   border-radius: var(--rounding-small);
   font-family: GoogleFlex-Regular;
-  font-size: var(--font-size-smaller);
+  font-size: var(--font-size-small);
   white-space: nowrap;
   opacity: 0;
   transition: opacity 75ms var(--easing-emphasized-accelerate);
