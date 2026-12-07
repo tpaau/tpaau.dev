@@ -4,7 +4,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--spacing-small);
+      gap: var(--spacing-regular);
       margin-top: var(--spacing-regular);
     }
 
@@ -15,6 +15,15 @@
       font-size: var(--font-size-small);
       display: flex;
       gap: var(--spacing-small);
+    }
+
+    #site-info p {
+      margin: 0;
+    }
+
+    #site-info a {
+      color: var(--on-surface-variant);
+      text-decoration: none;
     }
 
     #site-info div {
@@ -76,6 +85,6 @@
   <div id="site-info">
     <p>tpaau.dev</p>
     <div class="text-spacer"></div>
-    <p>{{ site.license_name }}</p>
+    <a href="{{ site.license_site }}">{{ site.license_name }}</a>
   </div>
 </div>
