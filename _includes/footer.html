@@ -1,0 +1,27 @@
+<footer>
+  <style>
+    footer {
+      margin: 0 var(--spacing-regular);
+      margin-top: var(--spacing-larger);
+      height: 8rem;
+    }
+
+    #footer-spacer {
+      display: flex;
+      gap: var(--spacing-small);
+      width: 100%;
+    }
+
+    #footer-spacer p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--font-size-small);
+    }
+  </style>
+
+  <div id="footer-spacer">
+    {% include widgets/squiggle-wave.html color="surface-container-highest" height="10px" wavelength="40" %}
+    <p>end</p>
+    {% include widgets/squiggle-wave.html color="surface-container-highest" height="10px" wavelength="40" %}
+  </div>
+</footer>

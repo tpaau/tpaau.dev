@@ -1,0 +1,70 @@
+<div class="socials-footer">
+  <style>
+    .socials-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacing-small);
+      margin-top: var(--spacing-regular);
+    }
+
+    .site-badge {
+      align-self: center;
+      color: var(--on-surface-variant);
+      font-size: var(--font-size-small);
+    }
+
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.125rem;
+      justify-content: center;
+    }
+
+    .socials button {
+      border-radius: 0.25rem;
+    }
+
+    .socials button svg {
+      fill: var(--on-tertiary-container);
+    }
+
+    /* Outer arc = half the button's 2rem height: adjacent radii then sum to
+       exactly the side length (border-radius scale factor f = 1), so the
+       browser rescales nothing and the inner 0.25rem corners keep rounding. */
+    .socials > :first-child {
+      border-top-left-radius: 1rem;
+      border-bottom-left-radius: 1rem;
+    }
+
+    .socials > :last-child {
+      border-top-right-radius: 1rem;
+      border-bottom-right-radius: 1rem;
+    }
+  </style>
+
+  <div class="socials">
+    <button
+      onclick="location.href='{{ site.mastodon_url }}'"
+      class="extra-small tonal-tertiary"
+      aria-label="Mastodon profile URL"
+    >
+      {% include widgets/logo.html logo="mastodon" size=20 %}
+    </button>
+    <button
+      onclick="location.href='{{ site.bsky_url }}'"
+      class="extra-small tonal-tertiary"
+      aria-label="Bluesky profile URL"
+    >
+      {% include widgets/logo.html logo="bluesky" size=20 %}
+    </button>
+    <button
+      onclick="location.href='{{ site.twitter_url }}'"
+      class="extra-small tonal-tertiary"
+      aria-label="Twitter profile URL"
+    >
+      {% include widgets/logo.html logo="twitter" size=20 %}
+    </button>
+  </div>
+  <p class="site-badge">tpaau.dev</p>
+</div>

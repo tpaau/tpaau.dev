@@ -104,12 +104,11 @@ body {
 }
 
 main {
-  border-radius: 0px 0px var(--rounding-large) var(--rounding-large);
-  background-color: var(--background);
-  flex: 1;
-  padding: calc(2 * var(--spacing-larger));
-  padding-top: var(--spacing-larger);
-  padding-inline: 5%;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 6%;
+  max-width: 44rem;
+  min-width: 20rem;
 }
 
 ::selection {

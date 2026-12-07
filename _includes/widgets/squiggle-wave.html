@@ -18,6 +18,7 @@
 {% assign squiggle_wavelength = include.wavelength | default: 120 %}
 {% assign squiggle_amplitude = include.amplitude | default: 14 %}
 {% assign squiggle_stroke = include.stroke | default: 3 %}
+{% assign squiggle_color = include.color | default: "secondary" %}
 
 <div
   class="squiggle"
@@ -27,6 +28,7 @@
 >
   <style>
     .squiggle {
+      flex: 1 1 auto;
       min-width: 0;
       overflow: hidden;
     }
@@ -39,21 +41,14 @@
 
     .squiggle svg path {
       fill: none;
-      stroke: var(--secondary);
+      stroke: var(--{{ squiggle_color }});
       stroke-width: {{ squiggle_stroke }};
       stroke-linecap: round;
       stroke-linejoin: round;
-      /* keep the stroke weight constant despite the non-uniform viewBox fit */
       vector-effect: non-scaling-stroke;
     }
   </style>
 
-  <!-- SMIL d-morph through 16 phase frames: a sine travels left while the
-       endpoints stay pinned in x at the box edges and ride the wave's phase in
-       y, so the round caps sway with the wave. The script below rebuilds the
-       frames for the holder's measured width, keeping the wavelength at the
-       requested px value and the caps on the container's own edges. Bootstrap
-       markup (366-wide frames) shows before JS runs and for no-JS visitors. -->
   <svg viewBox="0 0 366 48" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path d="M 3 24.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00 q 15 -12.80 30 -14.00 q 15 1.20 30 14.00 q 15 12.80 30 14.00 q 15 -1.20 30 -14.00">
       <animate
@@ -67,55 +62,80 @@
   </svg>
 
   <script>
-    // Rebuild the wave frames from the holder's measured width so the
-    // wavelength stays at the requested px value in every section (viewBox
-    // width == container px keeps x-scale at 1) and the round caps land on the
-    // container's own edges. SMIL isn't covered by CSS prefers-reduced-motion;
-    // those users keep the static frame.
-    document.querySelectorAll(".squiggle").forEach((holder) => {
-      if (holder.dataset.ready) return;
-      holder.dataset.ready = "1";
-
-      const svg = holder.querySelector("svg");
-      const path = svg.querySelector("path");
-      const anim = svg.querySelector("animate");
+    (() => {
+      const DURATION = 2400;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const lam = Number(holder.dataset.wavelength) || 120;
-      const amp = Number(holder.dataset.amplitude) || 14;
+      document.querySelectorAll(".squiggle").forEach((holder) => {
+        if (holder.dataset.ready) return;
+        holder.dataset.ready = "1";
 
-      const build = () => {
-        const w = Math.round(holder.getBoundingClientRect().width);
-        if (!w) return;
+        const svg = holder.querySelector("svg");
+        const path = svg.querySelector("path");
+        const anim = svg.querySelector("animate");
+        const lam = Number(holder.dataset.wavelength) || 120;
+        const amp = Number(holder.dataset.amplitude) || 14;
 
-        const mid = 24, inset = 3;
-        const span = w - 2 * inset;
-        const segs = Math.max(6, Math.round(span / (lam / 4)));
-        const seg = span / segs;
-        const y = (x, th) => mid - amp * Math.sin((2 * Math.PI * x) / lam + th);
+        const build = () => {
+          const w = Math.round(holder.getBoundingClientRect().width);
+          if (!w) return;
 
-        const frames = [];
-        for (let k = 0; k <= 16; k++) {
-          const th = (2 * Math.PI * (k % 16)) / 16;
-          const pts = [];
-          for (let i = 0; i <= segs; i++) pts.push(y(i * seg, th));
-          let d = `M ${inset} ${pts[0].toFixed(2)}`;
-          for (let i = 0; i < segs; i++) {
-            const crest = y(i * seg + seg / 2, th);
-            const ctrl = 2 * crest - (pts[i] + pts[i + 1]) / 2;
-            const half = (seg / 2).toFixed(2);
-            d += ` q ${half} ${(ctrl - pts[i]).toFixed(2)} ${seg.toFixed(2)} ${(pts[i + 1] - pts[i]).toFixed(2)}`;
+          const mid = 24, inset = 3;
+          const span = w - 2 * inset;
+          const segs = Math.max(6, Math.round(span / (lam / 4)));
+          const seg = span / segs;
+          const y = (x, th) => mid - amp * Math.sin((2 * Math.PI * x) / lam + th);
+
+          const frames = [];
+          for (let k = 0; k <= 16; k++) {
+            const th = (2 * Math.PI * (k % 16)) / 16;
+            const pts = [];
+            for (let i = 0; i <= segs; i++) pts.push(y(i * seg, th));
+            let d = `M ${inset} ${pts[0].toFixed(2)}`;
+            for (let i = 0; i < segs; i++) {
+              const crest = y(i * seg + seg / 2, th);
+              const ctrl = 2 * crest - (pts[i] + pts[i + 1]) / 2;
+              const half = (seg / 2).toFixed(2);
+              d += ` q ${half} ${(ctrl - pts[i]).toFixed(2)} ${seg.toFixed(2)} ${(pts[i + 1] - pts[i]).toFixed(2)}`;
+            }
+            frames.push(d);
           }
-          frames.push(d);
-        }
 
-        svg.setAttribute("viewBox", `0 0 ${w} 48`);
-        path.setAttribute("d", frames[0]);
-        if (!reduce) anim.setAttribute("values", frames.join(";"));
-      };
+          svg.setAttribute("viewBox", `0 0 ${w} 48`);
+          path.setAttribute("d", frames[0]);
+          holder.__sqFrames = frames.map((frame) => ({
+            skel: frame.split(/(-?\d*\.?\d+)/),
+            nums: (frame.match(/-?\d*\.?\d+/g) || []).map(Number),
+          }));
+          if (!reduce && anim) anim.remove();
+        };
 
-      build();
-      new ResizeObserver(build).observe(holder);
-      if (reduce) svg.pauseAnimations();
-    });
+        build();
+        new ResizeObserver(build).observe(holder);
+        if (reduce) svg.pauseAnimations();
+      });
+
+      if (!reduce && !window.__squiggleClock) {
+        window.__squiggleClock = true;
+        const render = (a, b, t) =>
+          a.skel.map((s, i) =>
+            i % 2 ? (a.nums[i >> 1] + (b.nums[i >> 1] - a.nums[i >> 1]) * t).toFixed(2) : s
+          ).join("");
+        const tick = () => {
+          const f = ((performance.now() % DURATION) / DURATION) * 16;
+          const i = Math.floor(f);
+          const t = f - i;
+          document.querySelectorAll(".squiggle").forEach((holder) => {
+            const frames = holder.__sqFrames;
+            if (!frames) return;
+            holder.querySelector("path").setAttribute(
+              "d",
+              render(frames[i], frames[Math.min(i + 1, frames.length - 1)], t)
+            );
+          });
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    })();
   </script>
 </div>
