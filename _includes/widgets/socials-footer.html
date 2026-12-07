@@ -8,10 +8,20 @@
       margin-top: var(--spacing-regular);
     }
 
-    .site-badge {
+    #site-info {
       align-self: center;
+      align-items: center;
       color: var(--on-surface-variant);
       font-size: var(--font-size-small);
+      display: flex;
+      gap: var(--spacing-small);
+    }
+
+    #site-info div {
+      width: 0.125rem;
+      height: 0.125rem;
+      background-color: var(--on-surface-variant);
+      border-radius: 100%;
     }
 
     .socials {
@@ -29,9 +39,6 @@
       fill: var(--on-tertiary-container);
     }
 
-    /* Outer arc = half the button's 2rem height: adjacent radii then sum to
-       exactly the side length (border-radius scale factor f = 1), so the
-       browser rescales nothing and the inner 0.25rem corners keep rounding. */
     .socials > :first-child {
       border-top-left-radius: 1rem;
       border-bottom-left-radius: 1rem;
@@ -66,5 +73,9 @@
       {% include widgets/logo.html logo="twitter" size=20 %}
     </button>
   </div>
-  <p class="site-badge">tpaau.dev</p>
+  <div id="site-info">
+    <p>tpaau.dev</p>
+    <div class="text-spacer"></div>
+    <p>{{ site.license_name }}</p>
+  </div>
 </div>

@@ -1,6 +1,7 @@
 # For technical reasons, this file is *NOT* reloaded automatically when you use
 # 'bundle exec jekyll serve'. If you change this file, please restart the server process.
 
+# Basic info
 title: tpaau's personal site!
 author: tpaau
 description: >-
@@ -8,17 +9,21 @@ description: >-
   my interests, projects and experiences.
 url: "https://tpaau.dev"
 
+# Info abt me
 mail: tpaau-17db@tutamail.com
 github_url: https://github.com/tpaau
-codeberg_url: https://codeberg.org/tpaau
 mastodon_url: https://mastodon.social/@tpaau17db
 bsky_url: https://bsky.app/profile/tpaau.bsky.social
 repo_url: https://github.com/tpaau/tpaau.dev
 twitter_url: https://x.com/tpaaudev
 signal_username: tpaau.14
-issue_report_url: https://github.com/tpaau/tpaau.dev/issues/new
-key_fingerprint: 25EC D687 A17E 5FA9 F432  2F63 33BA DC0B FFD7 4241
 
+# Info abt the site
+source_code: https://github.com/tpaau/tpaau.dev
+issue_report_url: https://github.com/tpaau/tpaau.dev/issues/new
+license_name: CC BY-SA 4.0
+
+# Site config
 plugins:
   - jekyll-feed
 

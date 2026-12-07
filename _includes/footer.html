@@ -1,14 +1,17 @@
 <footer>
   <style>
     footer {
-      margin: 0 var(--spacing-regular);
-      margin-top: var(--spacing-larger);
-      height: 8rem;
+      margin: var(--spacing-larger) var(--spacing-regular);
+      margin-bottom: var(--spacing-large);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-regular);
     }
 
     #footer-spacer {
       display: flex;
       gap: var(--spacing-small);
+      margin-bottom: var(--spacing-regular);
       width: 100%;
     }
 
@@ -17,11 +20,40 @@
       color: var(--on-surface-variant);
       font-size: var(--font-size-small);
     }
+
+    #urls {
+      align-self: center;
+      align-items: center;
+      display: flex;
+      gap: var(--spacing-small);
+    }
+
+    #urls .text-spacer {
+      width: 0.125rem;
+      height: 0.125rem;
+      background-color: var(--on-surface-variant);
+      border-radius: 100%;
+    }
+
+    #urls a {
+      color: var(--on-surface);
+      text-decoration: none;
+    }
   </style>
 
   <div id="footer-spacer">
-    {% include widgets/squiggle-wave.html color="surface-container-highest" height="10px" wavelength="40" %}
+    {% include widgets/squiggle-wave.html color="surface-container-highest" height="12px" wavelength="32" %}
     <p>end</p>
-    {% include widgets/squiggle-wave.html color="surface-container-highest" height="10px" wavelength="40" %}
+    {% include widgets/squiggle-wave.html color="surface-container-highest" height="12px" wavelength="32" %}
   </div>
+
+  <div id="urls">
+    <a href="{{ site.source_code }}">Source code</a>
+    <div class="text-spacer"></div>
+    <a href="{{ site.bug_report_url }}">Report a bug</a>
+    <div class="text-spacer"></div>
+    <a>Explode</a>
+  </div>
+
+  {% include widgets/socials-footer.html %}
 </footer>
