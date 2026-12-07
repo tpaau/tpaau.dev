@@ -8,15 +8,17 @@
   transition: all 300ms var(--easing-standard);
 }
 
-.item-card-link:hover .item-card {
-  border-radius: var(--rounding-large);
-  transform: translateY(-0.2rem);
-  box-shadow: var(--elevation-4);
-  background-color: color-mix(
-    in srgb,
-    var(--on-surface) var(--hover-state-layer-opacity),
-    var(--surface-container)
-  );
+@media (hover: hover) {
+  .item-card-link:hover .item-card {
+    border-radius: var(--rounding-large);
+    transform: translateY(-0.2rem);
+    box-shadow: var(--elevation-4);
+    background-color: color-mix(
+      in srgb,
+      var(--on-surface) var(--hover-state-layer-opacity),
+      var(--surface-container)
+    );
+  }
 }
 
 .item-card img {
@@ -27,8 +29,10 @@
   transition: all 300ms var(--easing-standard);
 }
 
-.item-card-link:hover img {
-  border-radius: var(--rounding-large);
+@media (hover: hover) {
+  .item-card-link:hover img {
+    border-radius: var(--rounding-large);
+  }
 }
 
 .item-card .content {
@@ -73,10 +77,12 @@
   transition: 200ms all var(--easing-standard);
 }
 
-.item-card-link:hover .item-card .content .heading-row .icon {
-  background-color: var(--on-primary-container);
-  color: var(--primary-container);
-  transform: translateX(0.2rem) translateY(-0.2rem);
+@media (hover: hover) {
+  .item-card-link:hover .item-card .content .heading-row .icon {
+    background-color: var(--on-primary-container);
+    color: var(--primary-container);
+    transform: translateX(0.2rem) translateY(-0.2rem);
+  }
 }
 
 .item-card-link {
@@ -103,7 +109,9 @@
   z-index: 1;
 }
 
-.item-card-link:hover .item-card.title-elided .tooltip {
-  opacity: 1;
-  transition: opacity 150ms var(--easing-emphasized-decelerate) 1000ms;
+@media (hover: hover) {
+  .item-card-link:hover .item-card.title-elided .tooltip {
+    opacity: 1;
+    transition: opacity 150ms var(--easing-emphasized-decelerate) 1000ms;
+  }
 }

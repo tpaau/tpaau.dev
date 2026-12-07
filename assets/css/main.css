@@ -241,15 +241,17 @@ button.tonal-tertiary {
   color: var(--button-content);
 }
 
-button.filled-primary:not(:disabled):hover,
-button.tonal-primary:not(:disabled):hover,
-button.tonal-secondary:not(:disabled):hover,
-button.tonal-tertiary:not(:disabled):hover {
-  background-color: color-mix(
-    in srgb,
-    var(--button-content) var(--hover-state-layer-opacity),
-    var(--button-bg)
-  );
+@media (hover: hover) {
+  button.filled-primary:not(:disabled):hover,
+  button.tonal-primary:not(:disabled):hover,
+  button.tonal-secondary:not(:disabled):hover,
+  button.tonal-tertiary:not(:disabled):hover {
+    background-color: color-mix(
+      in srgb,
+      var(--button-content) var(--hover-state-layer-opacity),
+      var(--button-bg)
+    );
+  }
 }
 
 button.filled-primary:not(:disabled):active,
