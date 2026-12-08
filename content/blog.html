@@ -1,0 +1,85 @@
+---
+layout: subpage
+permalink: /blog
+title: Blog
+description: Long-form posts about projects I work on, my own experiences, thoughts, and interests.
+css: [item-card, quote, tooltip, code-with-copy]
+js: [code-with-copy]
+---
+
+<div id="blog">
+  <style>
+    #blog {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #idk {
+      margin-bottom: var(--spacing-large);
+    }
+
+    .feed-copy {
+      position: relative;
+      margin-bottom: var(--spacing-smaller);
+      align-self: center;
+    }
+
+    .feed-copy .tooltip {
+      right: auto;
+      left: 50%;
+      bottom: calc(100% + var(--spacing-small));
+      transform: translateX(-50%);
+    }
+
+    #feed-instructions {
+      font-size: var(--font-size-small);
+      color: var(--on-surface-variant);
+      align-self: center;
+      text-align: center;
+      max-width: 30rem;
+      margin-bottom: var(--spacing-larger);
+    }
+
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-regular);
+    }
+  </style>
+
+  <h1>My blog</h1>
+
+  <blockquote>
+    The only clue to what a man can do is what he had done.
+  </blockquote>
+
+  <p id="idk">I.e. I don't know what I'll blog about.</p>
+
+  <button class="feed-copy medium rounded tonal-primary copy-button" data-key="{{ site.url }}/feed.xml">
+    {% include widgets/tooltip.html content="Copied!" %}
+    <p class="icon filled copy-icon">rss_feed</p>
+    <p class="icon filled check-icon">check</p>
+    <p>Copy feed URL</p>
+  </button>
+
+  <p id="feed-instructions">Paste the copied URL to your RSS reader of choice. Don't know what RSS is? Maybe the blog isn't for you.</p>
+
+  <div class="post-list">
+    {%- if site.posts.size > 0 -%}
+      {%- for post in site.posts -%}
+        {%- capture post_desc -%}{{ post.date | date: "%b %-d, %Y" }} · {{ post.description }}{%- endcapture -%}
+        {% include
+          /widgets/item-card.html
+          title=post.title
+          description=post_desc
+          image_src=post.image
+          image_alt=post.image-alt
+          layout="vertical"
+          href=post.url
+        %}
+      {%- endfor -%}
+    {%- else -%}
+      <p>No posts yet - check back later.</p>
+    {%- endif -%}
+  </div>
+</div>

@@ -20,7 +20,7 @@ signal_username: tpaau.14
 
 # Info abt the site
 source_code: https://github.com/tpaau/tpaau.dev
-issue_report_url: https://github.com/tpaau/tpaau.dev/issues/new
+bug_report_url: https://github.com/tpaau/tpaau.dev/issues/new
 license_name: CC BY-SA 4.0
 license_site: https://creativecommons.org/licenses/by-sa/4.0/deed.en
 

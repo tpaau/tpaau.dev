@@ -15,15 +15,15 @@
   font-size: var(--icon-size-regular);
 }
 
-.code-with-copy button .check-icon {
+.copy-button .check-icon {
   display: none;
 }
 
-.code-with-copy button.check .copy-icon {
+.copy-button.check .copy-icon {
   display: none;
 }
 
-.code-with-copy button.check .check-icon {
+.copy-button.check .check-icon {
   display: block;
 }
 

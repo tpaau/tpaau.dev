@@ -1,0 +1,10 @@
+blockquote {
+  margin: var(--spacing-regular) 0;
+  padding: var(--spacing-regular) var(--spacing-large);
+  border: 0;
+  border-left: 4px solid var(--tertiary);
+  border-radius: var(--rounding-small);
+  background-color: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: var(--font-size-regular);
+}

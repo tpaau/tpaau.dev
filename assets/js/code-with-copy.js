@@ -1,6 +1,7 @@
 document.querySelectorAll(".copy-button").forEach((button) => {
   let revertTimer;
-  const tooltip = button.closest(".code-with-copy")?.querySelector(".tooltip");
+  const tooltip =
+    button.querySelector(".tooltip") || button.parentElement?.querySelector(".tooltip");
 
   button.addEventListener("click", async () => {
     try {
