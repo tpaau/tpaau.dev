@@ -108,10 +108,10 @@ main {
   box-sizing: border-box;
   margin-left: auto;
   margin-right: auto;
-  padding: 6%;
+  padding: min(6%, 3rem);
   width: 100%;
   max-width: 44rem;
-  min-width: 20rem;
+  min-width: calc(25rem + 12%);
 }
 
 ::selection {

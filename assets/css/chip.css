@@ -1,0 +1,38 @@
+.chip {
+  display: flex;
+  width: fit-content;
+  box-sizing: border-box;
+  max-width: 100%;
+  align-items: center;
+  height: 2rem;
+  border-radius: 0.5rem;
+  padding-left: 0.5rem;
+  cursor: none;
+}
+
+.chip, .chip * {
+  cursor: default;
+}
+
+.chip .icon {
+  font-size: 1.125rem;
+  margin-right: 0.5rem;
+}
+
+.chip .label {
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  font-size: 0.875rem;
+  margin-right: 1rem;
+}
+
+.chip.assist {
+  background-color: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+}
+
+.chip.assist .icon {
+  color: var(--primary);
+}

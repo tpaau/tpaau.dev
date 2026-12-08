@@ -1,0 +1,15 @@
+{% assign style = include.style | default: "assist" %}
+{% assign label = include.label | default: "chip" %}
+
+<div class="chip {{ style }}">
+  {% if include.icon != nil %}
+    {% if include.icon_filled %}
+    <p class="icon filled">
+    {% else %}
+    <p class="icon outlined">
+    {% endif %}
+      {{ include.icon }}
+    </p>
+  {% endif %}
+  <p class="label">{{ label }}</p>
+</div>
