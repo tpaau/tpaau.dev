@@ -1,7 +1,7 @@
 ---
 layout: main
 permalink: /
-css: [code-with-copy, tooltip, item-card]
+css: [code-with-copy, tooltip, item-card, quote]
 js: [code-with-copy, item-tooltip]
 ---
 
@@ -127,6 +127,10 @@ js: [code-with-copy, item-tooltip]
       flex: 1 1 auto;
     }
 
+    .profile-buttons {
+      display: none;
+    }
+
     .shape-holder {
       position: absolute;
       width: 0;
@@ -178,7 +182,10 @@ js: [code-with-copy, item-tooltip]
 
     .blog-section {
       position: relative;
-      height: 100%;
+      /* Fill the space AFTER the button card (was height:100%, which stacked a
+         full column-height section below the card and hung into Projects). */
+      flex: 1;
+      min-height: 0;
     }
 
     .blog-clip {
@@ -204,6 +211,14 @@ js: [code-with-copy, item-tooltip]
     @media (max-width: 52rem) {
       .items-grid {
         grid-template-columns: 1fr;
+      }
+
+      #card-row > .card-column:last-child > .card {
+        display: none;
+      }
+
+      .profile-buttons {
+        display: flex;
       }
 
       #card-row {
@@ -240,41 +255,87 @@ js: [code-with-copy, item-tooltip]
           <div class="pfp-info">
             <h1>Hi, I'm tpaau!</h1>
             <p>Hobbyist software dev from Poland, SCP fan, and weeb.</p>
+            <blockquote>Fun fact: your JS is disabled.</blockquote>
+            <script>
+              (() => {
+                const groups = [
+                  [
+                    "[REDACTED]",
+                    "RE[DACTED]",
+                    "What if we gave some 420-J to that freaky statue thing?",
+                    "Scan. Copy. Print."
+                  ],
+                  ["Those who snow", "Those who know"],
+                  [
+                    "I'm watching you.",
+                    "I'm inside your walls.",
+                    "Your home security is great.",
+                    "Stop looking at me like that.",
+                    "Literally 1984",
+                  ],
+                  ["OPSEC DEMON", "OPSEC LEVEL: tpaau"],
+                  ["Gierki na sprzedaż.", "Nie ze mną te gierki.", "Już grałem w te gierki kiedyś."],
+                  [
+                    "Your existence cannot be proven nor disproven.",
+                    "My existence cannot be proven nor disproven.",
+                    "Feel free to praise me more.",
+                  ],
+                  [
+                    "Hello World!",
+                    "/usr/bin/cat",
+                    "Go inside and touch some keyboard.",
+                    "Class struggle is inevitable in Object Oriented Programming."
+                  ],
+                  ["Only 6-8 weeks left", "Mr. Niche", "Polish Pro"],
+                  [
+                    "CONSIDER:",
+                    "The combination is 4",
+                    "AAAAAAAAAAAAAAAAAAAAAAAAA",
+                    "あああああああああああああああああああ",
+                    "I require context",
+                    "Better be a folk"
+                  ],
+                  [
+                    "God cannot help you beyond this point.",
+                    "I can be trusted with the disposal of enterprise e-waste."
+                  ],
+                ];
+
+                const hash = (seed) => {
+                  let t = seed + 0x6d2b79f5;
+                  t = Math.imul(t ^ (t >>> 15), t | 1);
+                  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                  return (t ^ (t >>> 14)) >>> 0;
+                };
+
+                const now = new Date();
+                const today = Math.floor(
+                  Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000
+                );
+                const epoch = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
+
+                let gi = hash(epoch) % groups.length;
+                for (let d = epoch + 1; d <= today; d++) {
+                  let c = hash(d) % groups.length;
+                  if (c === gi) c = (c + 1) % groups.length;
+                  gi = c;
+                }
+
+                const group = groups[gi];
+                const quote = group[hash(today + 0x9e3779b9) % group.length];
+                const el = document.querySelector("#content blockquote");
+                if (el) el.textContent = quote;
+              })();
+            </script>
           </div>
         </div>
-        <div class="button-row">
-          <button
-            class="small rounded filled-primary"
-            onclick="location.href='{{ site.github_url }}'"
-          >
-            <p class="icon filled">code</p>
-            <p>GitHub</p>
-          </button>
-          <button
-            class="small rounded tonal-primary"
-            onclick="location.href='{{ site.signal_url }}'"
-          >
-            <p class="icon filled">send</p>
-            <p>Signal</p>
-          </button>
-          <button
-            class="small rounded tonal-primary"
-            onclick="location.href='/mailto:{{ site.mail }}'"
-          >
-            <p class="icon filled">mail</p>
-            <p>Mail</p>
-          </button>
-          <button
-            class="small rounded tonal-primary"
-            onclick="location.href='/keys/tpaau.pub'"
-          >
-            <p class="icon filled">key</p>
-            <p>Download public key</p>
-          </button>
-        </div>
+        {% include widgets/contact-buttons.html class="profile-buttons" %}
       </div>
     </div>
     <div class="card-column">
+      <div class="card">
+        {% include widgets/contact-buttons.html %}
+      </div>
       <div class="invisible-section blog-section">
         <div class="section-head">
           <p class="section-label">Blog</p>

@@ -1,0 +1,30 @@
+<div class="button-row {{ include.class }}">
+  <button
+    class="small rounded filled-primary"
+    onclick="location.href='{{ site.github_url }}'"
+  >
+    <p class="icon filled">code</p>
+    <p>GitHub</p>
+  </button>
+  <button
+    class="small rounded tonal-primary"
+    onclick="location.href='{{ site.signal_url }}'"
+  >
+    <p class="icon filled">send</p>
+    <p>Signal</p>
+  </button>
+  <button
+    class="small rounded tonal-primary"
+    onclick="location.href='/mailto:{{ site.mail }}'"
+  >
+    <p class="icon filled">mail</p>
+    <p>Mail</p>
+  </button>
+  <button
+    class="small rounded tonal-primary"
+    onclick="location.href='/keys/tpaau.pub'"
+  >
+    <p class="icon filled">key</p>
+    <p>Download public key</p>
+  </button>
+</div>
