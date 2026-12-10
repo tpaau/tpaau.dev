@@ -22,11 +22,16 @@
 }
 
 .item-card img {
+  align-self: stretch;
   border-radius: var(--rounding-regular);
   aspect-ratio: 1 / 1;
   object-fit: cover;
   width: 8rem;
   transition: all 300ms var(--easing-standard);
+}
+
+.item-card-link .item-card {
+  height: 100%;
 }
 
 @media (hover: hover) {

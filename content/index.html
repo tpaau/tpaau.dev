@@ -78,6 +78,10 @@ js: [code-with-copy, item-tooltip]
       min-width: 0;
     }
 
+    .pfp-info blockquote {
+      margin-bottom: 0;
+    }
+
     .pfp-card {
       container: pfp / inline-size;
     }
@@ -251,7 +255,7 @@ js: [code-with-copy, item-tooltip]
     <div class="card-column">
       <div class="card pfp-card">
         <div class="pfp-column">
-          <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150">
+          <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150" height="150">
           <div class="pfp-info">
             <h1>Hi, I'm tpaau!</h1>
             <p>Hobbyist software dev from Poland, SCP fan, and weeb.</p>
@@ -263,7 +267,9 @@ js: [code-with-copy, item-tooltip]
                     "[REDACTED]",
                     "RE[DACTED]",
                     "What if we gave some 420-J to that freaky statue thing?",
-                    "Scan. Copy. Print."
+                    "Scan. Copy. Print.",
+                    "Secure. Contain. Protect.",
+                    "MTF (Mobile Task Force)"
                   ],
                   ["Those who snow", "Those who know"],
                   [
@@ -299,6 +305,7 @@ js: [code-with-copy, item-tooltip]
                     "God cannot help you beyond this point.",
                     "I can be trusted with the disposal of enterprise e-waste."
                   ],
+                  ["If buying isn't owning, piracy isn't theft."]
                 ];
 
                 const hash = (seed) => {
@@ -368,19 +375,6 @@ js: [code-with-copy, item-tooltip]
             href=latest_post.url
           %}
         {% endif %}
-        {%- assign latest_post = site.posts | first -%}
-        {% if latest_post %}
-          {%- capture post_desc -%}{{ latest_post.date | date: "%b %-d, %Y" }} · {{ latest_post.description }}{%- endcapture -%}
-          {% include
-            /widgets/item-card.html
-            title=latest_post.title
-            description=post_desc
-            image_src=latest_post.image
-            image_alt=latest_post.image-alt
-            layout="horizontal"
-            href=latest_post.url
-          %}
-        {% endif %}
         </div>
         <button
           onclick="location.href='/blog'"
@@ -403,17 +397,17 @@ js: [code-with-copy, item-tooltip]
         /widgets/item-card.html
         title="Chilen"
         description="Fully offline, blazingly fast player for your music library. Built with Rust and Iced."
-        image_src="https://chilen.dev/assets/screenshots/dark/home.webp"
+        image_src="/assets/images/projects/chilen.webp"
         layout="horizontal"
         href="https://chilen.dev"
       %}
       {% include
         /widgets/item-card.html
-        title="Chilen"
-        description="Fully offline, blazingly fast player for your music library. Built with Rust and Iced."
-        image_src="https://chilen.dev/assets/screenshots/dark/home.webp"
+        title="Shell"
+        description="Custom desktop shell made for Niri with Quickshell"
+        image_src="/assets/images/projects/shell.webp"
         layout="horizontal"
-        href="https://chilen.dev"
+        href="https://github.com/tpaau/shell"
         hoverable=true
       %}
     </div>
