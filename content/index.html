@@ -349,32 +349,18 @@ js: [code-with-copy, item-tooltip]
           {% include widgets/squiggle-wave.html height="10px" wavelength="40" %}
         </div>
         <div class="blog-clip">
-        {%- assign latest_post = site.posts | first -%}
-        {% if latest_post %}
-          {%- capture post_desc -%}{{ latest_post.date | date: "%b %-d, %Y" }} · {{ latest_post.description }}{%- endcapture -%}
+        {%- for post in site.posts limit: 2 -%}
+          {%- capture post_desc -%}{{ post.date | date: "%b %-d, %Y" }} · {{ post.description }}{%- endcapture -%}
           {% include
             /widgets/item-card.html
-            title=latest_post.title
+            title=post.title
             description=post_desc
-            image_src=latest_post.image
-            image_alt=latest_post.image-alt
+            image_src=post.image
+            image_alt=post.image-alt
             layout="horizontal"
-            href=latest_post.url
+            href=post.url
           %}
-        {% endif %}
-        {%- assign latest_post = site.posts | first -%}
-        {% if latest_post %}
-          {%- capture post_desc -%}{{ latest_post.date | date: "%b %-d, %Y" }} · {{ latest_post.description }}{%- endcapture -%}
-          {% include
-            /widgets/item-card.html
-            title=latest_post.title
-            description=post_desc
-            image_src=latest_post.image
-            image_alt=latest_post.image-alt
-            layout="horizontal"
-            href=latest_post.url
-          %}
-        {% endif %}
+        {%- endfor -%}
         </div>
         <button
           onclick="location.href='/blog'"
@@ -408,7 +394,6 @@ js: [code-with-copy, item-tooltip]
         image_src="/assets/images/projects/shell.webp"
         layout="horizontal"
         href="https://github.com/tpaau/shell"
-        hoverable=true
       %}
     </div>
   </div>

@@ -21,7 +21,7 @@
     {% endif %}
   </style>
 
-  <img src="{{ include.image_src }}" alt="{{ include.image_alt }}">
+  <img src="{{ include.image_src }}" alt="{{ include.image_alt | escape }}">
   <div class="content">
     <div class="heading-row">
       <h4>{{ include.title }}</h4>
