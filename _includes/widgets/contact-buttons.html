@@ -8,7 +8,7 @@
   </button>
   <button
     class="small rounded tonal-primary"
-    onclick="location.href='{{ site.signal_url }}'"
+    onclick="location.href='{{ site.signal_url | default: "/signal" }}'"
   >
     <p class="icon filled">send</p>
     <p>Signal</p>

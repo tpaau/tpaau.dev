@@ -1,0 +1,109 @@
+---
+permalink: /signal
+title: Signal
+description: Chat with me on Signal!
+layout: subpage
+fonts: [NotoSans-Regular, NotoSans-Medium, NotoSans-Black, NotoSansMono-Regular, MaterialSymbolsRounded_Filled_28pt-Regular]
+---
+
+<style type="text/css" media="screen">
+  #signal-page {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #signal-page > .inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 600px;
+  }
+
+  #signal-page .shape-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 7rem;
+    height: 7rem;
+    flex: 0 0 7rem;
+    container-type: inline-size;
+  }
+
+  #signal-page .shape-icon > * {
+    grid-area: 1 / 1;
+  }
+
+  #signal-page .shape-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: var(--tertiary-container);
+    filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--shadow) 25%, transparent));
+  }
+
+  #signal-page .shape-icon .icon {
+    z-index: 1;
+    font-size: 50cqi;
+    color: var(--on-tertiary-container);
+  }
+
+  #signal-page h1 {
+    margin-top: var(--spacing-small);
+    margin-bottom: var(--spacing-large);
+    line-height: 1;
+    font-size: 4rem;
+    font-family: GoogleFlex-Black;
+  }
+
+  #signal-page pre {
+    padding: var(--spacing-small);
+    text-align: center;
+  }
+
+  #signal-page pre code {
+    font-size: var(--font-size-large);
+    user-select: all;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  #signal-page .inner > * {
+    animation: rise 500ms var(--easing-emphasized-decelerate) both;
+  }
+
+  #signal-page .inner > *:nth-child(2) { animation-delay: 60ms; }
+  #signal-page .inner > *:nth-child(3) { animation-delay: 120ms; }
+  #signal-page .inner > *:nth-child(4) { animation-delay: 180ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #signal-page .inner > * {
+      animation: none;
+    }
+  }
+</style>
+
+<div id="signal-page">
+  <div class="inner">
+    <div class="shape-icon">
+      {% include shapes/sunny.svg %}
+      <p class="icon filled">send</p>
+    </div>
+
+    <h1>Signal</h1>
+    <p>DM me by starting a new chat in Signal, then select "Find by username", and paste in my username below.</p>
+    <pre><code>{{ site.signal_username }}</code></pre>
+  </div>
+</div>
