@@ -71,6 +71,14 @@ js: [code-with-copy, item-tooltip]
       gap: var(--spacing-regular);
     }
 
+    .pfp-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--spacing-regular);
+      min-width: 0;
+    }
+
     .pfp-info {
       display: flex;
       flex-direction: column;
@@ -86,8 +94,8 @@ js: [code-with-copy, item-tooltip]
       container: pfp / inline-size;
     }
 
-    @container pfp (min-width: 31rem) {
-      .pfp-column {
+    @container pfp (min-width: 17.5rem) {
+      .pfp-head {
         flex-direction: row;
         align-items: center;
       }
@@ -95,8 +103,13 @@ js: [code-with-copy, item-tooltip]
 
     .pfp-column h1 {
       margin: 0;
-      align-self: center;
       white-space: nowrap;
+    }
+
+    .pfp-column h1 .greeting {
+      display: block;
+      font-size: var(--font-size-regular);
+      line-height: 1.3;
     }
 
     .pfp-column p {
@@ -255,9 +268,11 @@ js: [code-with-copy, item-tooltip]
     <div class="card-column">
       <div class="card pfp-card">
         <div class="pfp-column">
-          <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150" height="150">
+          <div class="pfp-head">
+            <img class="pfp" src="/assets/images/pfp/jolly/original.webp" alt="My profile picture" width="150" height="150">
+            <h1><span class="greeting">Hi, I'm</span> tpaau</h1>
+          </div>
           <div class="pfp-info">
-            <h1>Hi, I'm tpaau!</h1>
             <p>Hobbyist software dev from Poland, SCP fan, and weeb.</p>
             <blockquote>Fun fact: your JS is disabled.</blockquote>
             <script>
@@ -266,6 +281,7 @@ js: [code-with-copy, item-tooltip]
                   [
                     "[REDACTED]",
                     "RE[DACTED]",
+                    "Nah, I'd [REDACTED]",
                     "What if we gave some 420-J to that freaky statue thing?",
                     "Scan. Copy. Print.",
                     "Secure. Contain. Protect.",
