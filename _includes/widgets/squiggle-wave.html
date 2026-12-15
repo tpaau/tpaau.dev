@@ -24,7 +24,7 @@
   class="squiggle"
   data-wavelength="{{ squiggle_wavelength }}"
   data-amplitude="{{ squiggle_amplitude }}"
-  style="height: {{ squiggle_height }};"
+  style="height: {{ squiggle_height }}; --squiggle-color: var(--{{ squiggle_color }}); --squiggle-stroke: {{ squiggle_stroke }};"
 >
   <style>
     .squiggle {
@@ -41,8 +41,8 @@
 
     .squiggle svg path {
       fill: none;
-      stroke: var(--{{ squiggle_color }});
-      stroke-width: {{ squiggle_stroke }};
+      stroke: var(--squiggle-color);
+      stroke-width: var(--squiggle-stroke);
       stroke-linecap: round;
       stroke-linejoin: round;
       vector-effect: non-scaling-stroke;

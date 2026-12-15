@@ -5,11 +5,15 @@ date: 2026-07-07 22:00:00 +0200
 description: How I reduced memory usage in Chilen by over 40%.
 image: /assets/images/blog/chilen-devlog-2/glibc-sucks.webp
 image-alt: ""
-css: [tooltip, code-with-copy, syntax]
+css: [tooltip, code-with-copy, syntax, content-table]
 js: [syntax-highlight, code-with-copy, microlighter/microlighter.min]
 ---
 
 # {{ page.title }}
+
+{% include widgets/content-table.html %}
+
+{% include widgets/squiggle-wave.html height="10px" wavelength="40" %}
 
 Lately, getting Chilen ready for the first tagged release has been occupying my mind. I started working on the project in December last year, and had a bunch of other projects on the side since, but Chilen remained the main focus.
 
@@ -25,10 +29,10 @@ Over a year ago.
 ## Where it's at
 I have an Obsidian note, or rather a dozen of notes, outlining all the tasks I need to complete before shipping the initial release. I've been prioritizing bug fixes for v1.0.0, as I consider it to be a testing ground for the backend. Then, once the backend had been tested properly on Linux, I'll work on supporting other platforms, and implement additional fancy features.
 
-I’d much rather ship an app with a few missing features than leave people frustrated by disruptive issues.
+I’d much rather ship an app with a few things missing than leave people frustrated by disruptive bugs.
 
 ## The memory issues
-While testing the new lazy cover caching system, I noticed a certain regression: After startup Chilen would show up as using over 500 MiB of RAM in `btop`, and it would stay there. This only did happen on initial startup - once the covers were cached, subsequent starts stayed at a nice 250 MiB, like before. It wasn't a breaking bug, so I added it to the tasks for later, along with other performance optimizations.
+While testing the new lazy cover caching system, I noticed a certain regression: After startup Chilen would show up as using over 500 MiB of RAM in [`btop`](https://github.com/aristocratos/btop), and it would stay there. This only did happen on initial startup - once the covers were cached, subsequent starts stayed at a nice 250 MiB, like before. It wasn't a breaking bug, so I added it to the tasks for later, along with other performance optimizations.
 
 You know what they say, *"Premature optimization is the root of all evil"*. Little did I know how trivial the bug was - or how simple the fix would be.
 
@@ -36,9 +40,9 @@ You know what they say, *"Premature optimization is the root of all evil"*. Litt
 To understand why this happens, we must first go over how Chilen allocates memory at startup, and how glibc handles those allocations.
 
 ### Chilen uses loads of RAM
-But only during startup, not at runtime. When Chilen starts, it first indexes all the files found in the music directory. It does so by starting indexing threads, as many as the CPU can afford.
+But only during startup, not at runtime. When Chilen starts, it first indexes all the files in your music directory. It does so by starting indexing threads, as many as the CPU can afford.
 
-Once the main window has opened and the library has been loaded, the frontend asks the backend for cover images for certain library items. The backend used to cache those at startup, with the indexing threads, but now it caches them lazily: they're only ever extracted when requested. This cuts startup times significantly, even by 100x in some cases.
+Once the main window has opened, and the library has been loaded, the frontend asks the backend for cover images for certain library items. The backend used to cache those at startup, with the indexing threads, but now it caches them lazily: they're only ever extracted when requested. This cuts startup times significantly, even by 100x in some cases[^1].
 
 The cover extractor module especially allocates quite a bit of memory. To cache an image, a thread has to first open the target file, grab image data from the found tags, decode the image, scale it down, encode it again, write it to disk, and then report back to the dispatcher. I'm simplifying here a bit, but that's the general idea. You can read the [source code](https://github.com/Chilen-dev/backend/blob/main/src/music_lib/covers/mod.rs) if you're curious about the details.
 
@@ -65,7 +69,7 @@ Now let's consider how those two things come together.
 Turns out, the `ptmalloc` is kinda dumb. Just like a human brain, it's designed for certain common scenarios, and takes a best-effort approach that fits *most* use cases. But **most** doesn't mean **all**, and Chilen just so happens to be a fairly niche use case for it.
 
 ### The Swiss cheese of a heap
-The entire heap usage after a cold startup[^1] can be summarized like so:
+The entire heap usage after a cold startup[^2] can be summarized like so:
 1. The backend starts and does a bunch of heap allocations for indexing
 2. The main window launches and allocates heap memory for fonts and other data
 3. The cover extractor allocates memory for the cover images
@@ -84,7 +88,7 @@ There are lots of gaps that aren't returned to the OS despite being marked as fr
 
 The `ptmalloc` doesn't return those empty spaces because they aren't at the end of the heap. If the gaps were moved to the end of the address space, then it would trim the heap. Otherwise, it won't.
 
-And there's a reason for it: moving memory around is expensive. If we allocated 10 GiB, freed all of it but the last item in the address space, all memory would be held in the app's RSS. The memory is only ever trimmed from the end. Here's a small PoC:
+And there's a reason for it: moving memory around is expensive. If we allocated 10 GiB, freed all of it but the last item in the address space, all memory would be held in the app's RSS[^3]. The memory is only ever trimmed from the end. Here's a small PoC:
 ```rust
 use std::{fs, thread, time::Duration};
 
@@ -152,11 +156,11 @@ The next patch tackles the non-main area issue:
 ```rust
 #[cfg(all(target_os = "linux", target_env = "gnu"))]
 unsafe {
-	libc::mallopt(libc::M_ARENA_MAX, 1)
+  libc::mallopt(libc::M_ARENA_MAX, 1)
 };
 ```
 
-This is taken from [`main.rs` in the Chilen desktop app](https://github.com/tpaau/chilen/blob/main/src/main.rs). This simple fix forces `ptmalloc` to only allocate one heap area, which all threads then share. This does reduce indexing and cover caching performance a bit, as all threads now have to lock the same area for allocations, but it's not really noticeable to the end user.
+This is taken from the [`Backend::run` constructor in the backend](https://github.com/Chilen-dev/backend/blob/main/src/lib.rs). This simple fix forces `ptmalloc` to only allocate one heap area, which all threads then share. This does reduce indexing and cover caching performance a bit, as all threads now have to lock the same area for allocations, but it's not really noticeable to the end user.
 
 ### Other mitigations
 I also decided on some additional patches that reduce peak memory usage. Consider them supplementary to the allocator taming.
@@ -184,4 +188,6 @@ Also, what do you think of the redesign of my site? Is it good? Better than the 
 
 ---
 
-[^1]: Cold startup is when no cover images are cached. As opposed to warm startup, where cover images are all cached.
+[^1]: Even if the covers were all already cached, the backend had to check for existence of two additional files per track, and two per playlist. Otherwise, it had to cache *all unique cover images*, which would take up to a minute for very large libraries.
+[^2]: Cold startup is when no cover images are cached. As opposed to warm startup, where cover images are all cached.
+[^3]: Resident Set Size, the total amount of physical memory given to the process by the OS.
