@@ -1,0 +1,39 @@
+.note-callout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  box-sizing: border-box;
+  margin: var(--spacing-regular) 0;
+  padding: var(--spacing-regular) var(--spacing-large);
+  border-left: 4px solid var(--tertiary);
+  border-radius: var(--rounding-small);
+  background-color: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: var(--font-size-regular);
+}
+
+.note-callout-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  color: var(--tertiary);
+}
+
+.note-callout-header .icon {
+  font-size: calc(var(--icon-size-small) * 1.3);
+}
+
+.note-callout-label {
+  font-family: GoogleFlex-Medium;
+  font-size: calc(var(--font-size-small) * 1.3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.note-callout-body p {
+  margin: 0;
+}
+
+.note-callout-body p + p {
+  margin-top: var(--spacing-small);
+}

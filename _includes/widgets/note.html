@@ -1,0 +1,21 @@
+{% comment %}
+Quote-like note callout.
+
+Usage:
+  {% capture note_content %}
+  Markdown body...
+  {% endcapture %}
+  {% include widgets/note.html content=note_content %}
+
+Optional: label="Note". Requires note.css in the page front matter.
+{% endcomment %}
+{% assign note_label = include.label | default: "Note" %}
+<aside class="note-callout" role="note">
+<div class="note-callout-header">
+<span class="icon outlined" aria-hidden="true">info</span>
+<span class="note-callout-label">{{ note_label }}</span>
+</div>
+<div class="note-callout-body" markdown="1">
+{{ include.content }}
+</div>
+</aside>
