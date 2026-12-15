@@ -66,6 +66,11 @@ This is because when a thread allocates or frees memory, it first has to lock it
 Now let's consider how those two things come together.
 
 ## glibc kinda sucks, actually
+<img
+    style="max-width:100%"
+    src="/assets/images/blog/chilen-devlog-2/glibc-sucks.webp"
+    alt="A Wojak wearing a 'thinking cap' saying 'this fucking sucks actually' and pointing at a drawing of the GNU head labelled 'The GNU C Library'.">
+
 Turns out, the `ptmalloc` is kinda dumb. Just like a human brain, it's designed for certain common scenarios, and takes a best-effort approach that fits *most* use cases. But **most** doesn't mean **all**, and Chilen just so happens to be a fairly niche use case for it.
 
 ### The Swiss cheese of a heap
@@ -80,7 +85,11 @@ Allocations in points 1 and 3 are transient - it's scratchpad memory freed right
 The thing is: `ptmalloc` *never hands those chunks back to the OS* - at least not ones below the mmap threshold that aren't at the very end of the heap. Even though they aren't used anymore. Why???
 
 Just to visualize things, the memory layout after a cold startup looked roughly like this:
-- The memory layout drawing
+
+<img
+    style="max-width:100%"
+    src="/assets/images/blog/chilen-devlog-2/chilen-heap-layout.webp"
+    alt="Diagram I've drawn in Krita titled 'Chilen heap memory layout (after cold startup)'. A bar runs from Start to End along the address space, showing small green backend allocations at the start, a pink frontend allocation block, large grey free-space gaps, and another pink block at the end. The legend maps green to backend allocations, pink to frontend allocations, and grey to free space.">
 
 At the front we have the initial allocations made by the backend on startup, then initial frontend allocations (mainly fonts), then the freed scratchpad pages, and finally additional heap allocations made by the frontend.
 
@@ -177,7 +186,12 @@ Extraction threads now drop image buffers the second they're no longer necessary
 After the patches, the startup memory spikes were no more! What's more, the idle RAM usage went down from around 260 MiB to roughly 150 MiB on my machine. That's an over 40% improvement!
 
 Success!
-- Frieren smug gif here
+
+<img
+    class="compact"
+    style="max-width:100%"
+    src="/assets/images/blog/chilen-devlog-2/frieren-grin.gif"
+    alt="Animated GIF of Frieren with her eyes closed and a slight smile, looking very content. A yellow sparkle flickers beside her head.">
 
 ## Conclusion
 Is it just me or are those allocators kind of fun? Like, it's nice to learn a bit more about the internals of the OS I use every day, you know?

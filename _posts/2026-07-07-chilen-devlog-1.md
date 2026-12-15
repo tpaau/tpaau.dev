@@ -3,7 +3,7 @@ layout: subpage
 title: Fighting the daemon // Chilen devlog 1
 date: 2026-07-07 22:00:00 +0200
 description: Mistakes were made
-image: /assets/images/blog/chilen-devlog-1/cover.png
+image: /assets/images/blog/chilen-devlog-1/cover.webp
 image-alt: Gray background with the heading "Chilen", and a freezing face emoji with headphones to the right of it. Below the heading there is a smaller and darker font that reads "I have no idea what I'm doing".
 css: [article]
 ---
@@ -49,7 +49,7 @@ Oh, and here's a quick look at the prototype UI I made:
 
 <img
     style="max-width:100%"
-    src="/assets/images/blog/chilen-devlog-1/Screenshot_2026-07-06-132452.png"
+    src="/assets/images/blog/chilen-devlog-1/Screenshot_2026-07-06-132452.webp"
     alt="Screenshot of the prototype UI containing three columns and an action bar. The action bar contains three buttons on the right labeled as 'minimize', 'maximize' and 'close'. The left section is a playlist view with a pure red background, the center one is just a green background, and the one on the right is blue.">
 <img>
 

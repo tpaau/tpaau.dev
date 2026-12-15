@@ -21,3 +21,23 @@ main > p {
 main > .highlighter-rouge {
   margin: var(--spacing-small) 0 var(--spacing-regular);
 }
+
+main p:has(> img) {
+  padding: var(--spacing-regular);
+}
+
+main p:has(> img.compact) {
+  padding: var(--spacing-small);
+}
+
+main img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--rounding-regular);
+}
+
+main img.compact {
+  width: 40%;
+}

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Converts every PNG under assets/images/pfp to a same-name .webp beside it and
-# derives a 32x32 favicon-32x32.png next to each source, keeping the originals.
-# Safe to re-run: up-to-date outputs are skipped.
+# Converts every PNG under assets/images to a same-name .webp beside it, keeping
+# the originals. PNGs under pfp/ also get a 32x32 circular favicon.png derived
+# next to them. Safe to re-run: up-to-date outputs are skipped.
 #
 # Needs cwebp (WebP encode) and ffmpeg (favicon resize).
 set -euo pipefail
 
-cd "$(dirname "$0")/../assets/images/pfp"
+cd "$(dirname "$0")/../assets/images"
 
 convert_image() {
     cwebp -quiet -q 85 "$1" -o "$2"
@@ -32,7 +32,7 @@ while IFS= read -r -d '' src; do
         convert_image "$src" "$out"
     fi
 
-    if [ ! -f "$fav" ] || [ "$src" -nt "$fav" ]; then
+    if [[ "$src" == ./pfp/* ]] && { [ ! -f "$fav" ] || [ "$src" -nt "$fav" ]; }; then
         make_favicon "$src" "$fav"
     fi
 
