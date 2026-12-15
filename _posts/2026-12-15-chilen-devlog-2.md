@@ -1,0 +1,186 @@
+---
+layout: subpage
+title: glibc kinda sucks, actually
+date: 2026-07-07 22:00:00 +0200
+description: How I reduced memory usage in Chilen by over 40%.
+image: /assets/images/blog/chilen-devlog-2/glibc-sucks.webp
+image-alt: ""
+---
+
+# {{ page.title }}
+
+Lately, getting Chilen ready for the first tagged release has been occupying my mind. I started working on the project in December last year, and had a bunch of other projects on the side since, but Chilen remained the main focus.
+
+I set myself a goal to release the initial version later this month, as a sort of Christmas gift. I'm just that jolly of a person. It's also a nice round date - a full year of development. See?
+
+```bash
+> git log --all --format=%cI | sort | head -n 1
+2025-12-10T21:33:57+01:00
+```
+
+Over a year ago.
+
+## Where it's at
+I have an Obsidian note, or rather a dozen of notes, outlining all the tasks I need to complete before shipping the initial release. I've been prioritizing bug fixes for v1.0.0, as I consider it to be a testing ground for the backend. Then, once the backend had been tested properly on Linux, I'll work on supporting other platforms, and implement additional fancy features.
+
+I’d much rather ship an app with a few missing features than leave people frustrated by disruptive issues.
+
+## The memory issues
+While testing the new lazy cover caching system, I noticed a certain regression: After startup Chilen would show up as using over 500 MiB of RAM in `btop`, and it would stay there. This only did happen on initial startup - once the covers were cached, subsequent starts stayed at a nice 250 MiB, like before. It wasn't a breaking bug, so I added it to the tasks for later, along with other performance optimizations.
+
+You know what they say, *"Premature optimization is the root of all evil"*. Little did I know how trivial the bug was - or how simple the fix would be.
+
+## Understanding the problem
+To understand why this happens, we must first go over how Chilen allocates memory at startup, and how glibc handles those allocations.
+
+### Chilen uses loads of RAM
+But only during startup, not at runtime. When Chilen starts, it first indexes all the files found in the music directory. It does so by starting indexing threads, as many as the CPU can afford.
+
+Once the main window has opened and the library has been loaded, the frontend asks the backend for cover images for certain library items. The backend used to cache those at startup, with the indexing threads, but now it caches them lazily: they're only ever extracted when requested. This cuts startup times significantly, even by 100x in some cases.
+
+The cover extractor module especially allocates quite a bit of memory. To cache an image, a thread has to first open the target file, grab image data from the found tags, decode the image, scale it down, encode it again, write it to disk, and then report back to the dispatcher. I'm simplifying here a bit, but that's the general idea. You can read the [source code](https://github.com/Chilen-dev/backend/blob/main/src/music_lib/covers/mod.rs) if you're curious about the details.
+
+Up to 4 threads launch to handle the cover caching, and each holds several copies of the same image data in its working memory.
+
+After the indexing and cover extraction, Chilen doesn't need much: just the music library, some lookup tables in the backend, fonts, and images displayed in the UI.
+
+This means that the initial startup causes a burst of allocations for the indexing and cover caching threads, and those allocations are freed shortly after. If you have a basic understanding of how allocators work, you might know what's coming next.
+
+### How glibc manages the heap
+[Glibc](https://www.gnu.org/software/libc/) is the C library implementation on Linux systems using GNU. It provides vital APIs programs need to function. Those APIs let programs operate on files, network sockets, and, most importantly in our case - memory.
+
+Under the hood, glibc uses the `ptmalloc` (pthreads malloc) allocator. `ptmalloc` splits heap memory into areas: one main area and several non-main areas. The main area is given to the first thread of the program, and subsequent threads allocate their own areas.
+
+This is because when a thread allocates or frees memory, it first has to lock its area. If all threads shared the same one, they would have to wait for the same lock. Everything slows down.
+
+> [!NOTE]
+> On my system, the actual allocator used is [`hardened_malloc`](https://github.com/GrapheneOS/hardened_malloc). For all intents and purposes, we can simply assume that my ThinkPad runs `ptmalloc`, like most machines.
+
+
+Now let's consider how those two things come together.
+
+## glibc kinda sucks, actually
+Turns out, the `ptmalloc` is kinda dumb. Just like a human brain, it's designed for certain common scenarios, and takes a best-effort approach that fits *most* use cases. But **most** doesn't mean **all**, and Chilen just so happens to be a fairly niche use case for it.
+
+### The Swiss cheese of a heap
+The entire heap usage after a cold startup[^1] can be summarized like so:
+1. The backend starts and does a bunch of heap allocations for indexing
+2. The main window launches and allocates heap memory for fonts and other data
+3. The cover extractor allocates memory for the cover images
+4. The app window loads and allocates the new images
+
+Allocations in points 1 and 3 are transient - it's scratchpad memory freed right after it's taken. Used for a few seconds at most.
+
+The thing is: `ptmalloc` *never hands those chunks back to the OS* - at least not ones below the mmap threshold that aren't at the very end of the heap. Even though they aren't used anymore. Why???
+
+Just to visualize things, the memory layout after a cold startup looked roughly like this:
+- The memory layout drawing
+
+At the front we have the initial allocations made by the backend on startup, then initial frontend allocations (mainly fonts), then the freed scratchpad pages, and finally additional heap allocations made by the frontend.
+
+There are lots of gaps that aren't returned to the OS despite being marked as free. In fact, most of the memory taken by Chilen is empty at this point. It has more holes in it than Swiss cheese.
+
+The `ptmalloc` doesn't return those empty spaces because they aren't at the end of the heap. If the gaps were moved to the end of the address space, then it would trim the heap. Otherwise, it won't.
+
+And there's a reason for it: moving memory around is expensive. If we allocated 10 GiB, freed all of it but the last item in the address space, all memory would be held in the app's RSS. The memory is only ever trimmed from the end. Here's a small PoC:
+```rust
+use std::{fs, thread, time::Duration};
+
+fn report(label: &str) {
+    let status = fs::read_to_string("/proc/self/status").unwrap();
+    let rss = status
+        .lines()
+        .find(|line| line.starts_with("VmRSS:"))
+        .and_then(|line| line.split_whitespace().nth(1))
+        .unwrap();
+    println!("{label}: {rss} KiB RSS");
+}
+
+fn main() {
+    const BLOCK: usize = 64 * 1024; // The size of one allocation, 65536 B
+    const COUNT: usize = 4096; // The number of allocations
+
+    report("Before");
+
+    // Total of 256 MiB
+    let mut blocks: Vec<Vec<u8>> = (0..COUNT).map(|_| vec![1_u8; BLOCK]).collect();
+
+    report("After allocation");
+
+    #[allow(unused)]
+    let keeper = blocks.pop().unwrap(); // Keep one allocation alive.
+    drop(blocks); // Free the rest.
+    thread::sleep(Duration::from_millis(200));
+
+    report("After freeing other allocations");
+}
+```
+
+And the output reads:
+```
+Before: 2352 KiB RSS
+After allocation: 264656 KiB RSS
+After freeing other allocations: 264724 KiB RSS
+```
+
+Glibc takes this approach because that's what most programs need. They allocate heap memory, and then use roughly the same amount for their entire lifetime. Chilen is the exact opposite: there's a burst of allocations on start, and then nothing.
+
+### Non-main areas
+Very similar issue to the first one. Remember the non-main heap areas for threads I mentioned? Those are never freed. Yeah.
+
+They are kept in memory, because the expectation is that they will be needed for the upcoming threads - but those never come. And the backend spawns as many threads as your system can afford by default. Yikes.
+
+## The fix
+The main fix is telling glibc how to adjust its behavior to fit the use case of Chilen. I also employed extra mitigations that reduce the peak memory bursts and allocation count.
+
+### Taming glibc
+The first fix treats the Swiss cheese syndrome:
+```rust
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+if queued_tasks.is_empty() {
+  unsafe { libc::malloc_trim(0) };
+}
+```
+
+This code is at [`covers/mod.rs` in the backend](https://github.com/Chilen-dev/backend/blob/main/src/music_lib/covers/mod.rs), taken from the dispatcher loop. It's run once every queued task has been handed to a worker, and it makes sure `ptmalloc` trims the heap back to where the free space begins then and there. After that, subsequent allocations aren't made on top of the freed region - no holes left behind!
+
+---
+
+The next patch tackles the non-main area issue:
+```rust
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+unsafe {
+	libc::mallopt(libc::M_ARENA_MAX, 1)
+};
+```
+
+This is taken from [`main.rs` in the Chilen desktop app](https://github.com/tpaau/chilen/blob/main/src/main.rs). This simple fix forces `ptmalloc` to only allocate one heap area, which all threads then share. This does reduce indexing and cover caching performance a bit, as all threads now have to lock the same area for allocations, but it's not really noticeable to the end user.
+
+### Other mitigations
+I also decided on some additional patches that reduce peak memory usage. Consider them supplementary to the allocator taming.
+
+#### Limit maximum extraction thread count at 4
+The cover extraction process is an IO-bound operation anyway, so there's usually no need to spawn more than 4 threads. Unless you use a crazy fast ramdisk, maybe.
+
+Fewer threads = smaller peak heap usage. Simple as that.
+
+#### Smarter memory management
+Extraction threads now drop image buffers the second they're no longer necessary. Normally, those would only be dropped once the thread exits. That way the freed memory can be reused for new buffers. Lower peak usage and fewer allocations!
+
+## Results
+After the patches, the startup memory spikes were no more! What's more, the idle RAM usage went down from around 260 MiB to roughly 150 MiB on my machine. That's an over 40% improvement!
+
+Success!
+- Frieren smug gif here
+
+## Conclusion
+Is it just me or are those allocators kind of fun? Like, it's nice to learn a bit more about the internals of the OS I use every day, you know?
+
+Anyway, that's it from me for now. Maybe I'll do another post soon™.
+
+Also, what do you think of the redesign of my site? Is it good? Better than the previous version? Let me know!
+
+---
+
+[^1]: Cold startup is when no cover images are cached. As opposed to warm startup, where cover images are all cached.
+
