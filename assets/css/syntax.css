@@ -1,0 +1,83 @@
+---
+---
+{% comment %}
+Syntax highlighting via microlighter (CSS Custom Highlight API).
+Colors are M3 tokens, so code follows the active light/dark theme -
+tweak the mapping here, not with hardcoded hexes.
+
+Tiers: primary = keywords alone; tertiary = strings AND type names;
+error = constants, numbers AND modules; functions use a per-theme
+color-mix blend of two accents (see rule at the bottom).
+outline is the quiet tier (comments, punctuation, operators, dots).
+brackets blend the text color with the primary accent (bluish-white
+in dark, slate blue in light). on-surface is the plain-text baseline.
+{% endcomment %}
+
+::highlight(comment),
+::highlight(quote),
+::highlight(operator),
+::highlight(punctuation),
+::highlight(tamed) {
+  color: var(--outline);
+}
+
+::highlight(tamed-bracket) {
+  color: color-mix(in oklch, var(--on-surface) 60%, var(--primary) 40%);
+}
+
+::highlight(variable),
+::highlight(interpolation) {
+  color: var(--on-surface);
+}
+
+::highlight(keyword),
+::highlight(storage),
+::highlight(at-rule),
+::highlight(doctype),
+::highlight(important),
+::highlight(section),
+::highlight(selector) {
+  color: var(--primary);
+}
+
+::highlight(string),
+::highlight(regexp),
+::highlight(attribute-value),
+::highlight(link),
+::highlight(raw),
+::highlight(tag),
+::highlight(inserted),
+::highlight(type),
+::highlight(support),
+::highlight(tamed-type) {
+  color: var(--tertiary);
+}
+
+::highlight(constant),
+::highlight(numeric),
+::highlight(boolean),
+::highlight(symbol),
+::highlight(character-entity),
+::highlight(anchor),
+::highlight(entity),
+::highlight(decorator),
+::highlight(animation),
+::highlight(property),
+::highlight(key),
+::highlight(attribute-name),
+::highlight(deleted),
+::highlight(tamed-mod) {
+  color: var(--error);
+}
+
+::highlight(function),
+::highlight(tamed-fn) {
+  color: color-mix(in oklch, var(--primary) 75%, var(--error-container) 25%);
+}
+
+@media (prefers-color-scheme: light) {
+  ::highlight(function),
+  ::highlight(tamed-fn) {
+    color: color-mix(in oklch, var(--primary) 50%, var(--tertiary) 50%);
+  }
+}

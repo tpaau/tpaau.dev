@@ -5,6 +5,8 @@ date: 2026-07-07 22:00:00 +0200
 description: How I reduced memory usage in Chilen by over 40%.
 image: /assets/images/blog/chilen-devlog-2/glibc-sucks.webp
 image-alt: ""
+css: [tooltip, code-with-copy, syntax]
+js: [syntax-highlight, code-with-copy, microlighter/microlighter.min]
 ---
 
 # {{ page.title }}
@@ -183,4 +185,3 @@ Also, what do you think of the redesign of my site? Is it good? Better than the 
 ---
 
 [^1]: Cold startup is when no cover images are cached. As opposed to warm startup, where cover images are all cached.
-
