@@ -291,9 +291,9 @@ hr {
 }
 
 code {
-  padding: var(--spacing-smaller);
+  padding: 0.1em var(--spacing-smaller);
   border-radius: var(--rounding-small);
-  background-color: var(--surface-container-low);
+  background-color: var(--surface-container-high);
   color: var(--on-surface);
   font-family: NotoSans-Mono;
   font-size: var(--font-size-smaller);

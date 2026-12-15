@@ -5,7 +5,7 @@ date: 2026-07-07 22:00:00 +0200
 description: How I reduced memory usage in Chilen by over 40%.
 image: /assets/images/blog/chilen-devlog-2/glibc-sucks.webp
 image-alt: ""
-css: [tooltip, code-with-copy, syntax, content-table]
+css: [article, tooltip, code-with-copy, syntax, content-table]
 js: [syntax-highlight, code-with-copy, microlighter/microlighter.min]
 ---
 

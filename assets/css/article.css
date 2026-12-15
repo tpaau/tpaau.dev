@@ -1,0 +1,23 @@
+main > h2,
+main > h3,
+main > h4 {
+  margin-bottom: var(--spacing-small);
+  padding-left: var(--spacing-regular);
+}
+
+main > h2 {
+  margin-top: var(--spacing-large);
+}
+
+main > h3,
+main > h4 {
+  margin-top: var(--spacing-regular);
+}
+
+main > p {
+  margin: 0 0 0.75rem;
+}
+
+main > .highlighter-rouge {
+  margin: var(--spacing-small) 0 var(--spacing-regular);
+}
