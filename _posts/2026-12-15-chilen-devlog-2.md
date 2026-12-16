@@ -1,7 +1,7 @@
 ---
 layout: subpage
 title: glibc kinda sucks, actually
-date: 2026-12-15 21:00:00 +0200
+date: 2026-12-16T20:35:26 CET
 description: How I reduced memory usage in Chilen by over 40%.
 image: /assets/images/blog/chilen-devlog-2/glibc-sucks.webp
 image-alt: "A Wojak wearing a 'thinking cap' saying 'this fucking sucks actually' and pointing at a drawing of the GNU head labelled 'The GNU C Library'."
