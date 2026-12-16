@@ -15,7 +15,7 @@ js: [syntax-highlight, code-with-copy, microlighter/microlighter.min]
 
 {% include widgets/squiggle-wave.html height="10px" wavelength="40" %}
 
-Lately, getting [Chilen](https://chilen.dev) ready for the first tagged release has been occupying my mind. I started working on the project in December last year, and had a bunch of other projects on the side since, but Chilen remained the main focus.
+Lately, getting [Chilen](https://chilen.dev) ready for the first tagged release has been occupying my mind. I started working on the project last December, and have had a bunch of other projects on the side since, but Chilen remained the main focus.
 
 <img
     width="1896"
@@ -38,7 +38,7 @@ I have an Obsidian note, or rather a dozen notes, outlining all the tasks I need
 I’d much rather ship an app with a few things missing than leave people frustrated by disruptive bugs.
 
 ## The memory issues
-While testing the new lazy cover caching system, I noticed a certain regression: After startup Chilen would show up as using over 500 MiB of RAM in [`btop`](https://github.com/aristocratos/btop), and it would stay there. This only happened on the initial startup - once the covers were cached, subsequent starts stayed at a nice 260 MiB, like before. It wasn't a breaking bug, so I added it to the tasks for later, along with other performance optimizations.
+While testing the new lazy cover caching system, I noticed a certain regression: After startup, Chilen would show up as using over 500 MiB of RAM in [`btop`](https://github.com/aristocratos/btop), and it would stay there. This only happened on the initial startup - once the covers were cached, subsequent starts stayed at a nice 260 MiB, like before. It wasn't a breaking bug, so I added it to the tasks for later, along with other performance optimizations.
 
 You know what they say, *"Premature optimization is the root of all evil"*[^1]. Little did I know how trivial the bug was - or how simple the fix would be.
 
@@ -71,7 +71,7 @@ On my system, the actual allocator used is [`hardened_malloc`](https://github.co
 {% include widgets/note.html content=note_content %}
 
 
-Now let's consider how those two things come together.
+Now let's consider how the two things come together.
 
 ## glibc kinda sucks, actually
 <img
@@ -83,15 +83,15 @@ Now let's consider how those two things come together.
 Turns out, `ptmalloc` is kinda dumb. Just like a human brain, it's designed for certain common scenarios, and takes a best-effort approach that fits *most* use cases. But **most** doesn't mean **all**, and Chilen just so happens to be a fairly niche use case for it.
 
 ### The Swiss cheese of a heap
-The entire heap usage after a cold startup[^4] can be summarized like so:
+The entire heap usage after a cold startup[^4] can be summarized as follows:
 1. The backend starts and does a bunch of heap allocations for indexing
 2. The main window launches and allocates heap memory for fonts and other data
 3. The cover extractor allocates memory for the cover images
-4. The app window loads and allocates the new images
+4. The app window loads and allocates new images
 
 Allocations in points 1 and 3 are transient - it's scratchpad memory freed right after they're allocated. Used for a few seconds at most.
 
-The thing is: `ptmalloc` never hands freed chunks back to the OS unless they sit at the very top of the heap (excluding `mmap`-ed chunks[^5]). Even though they aren't used anymore. Why???
+The thing is: `ptmalloc` never hands freed chunks back to the OS, unless they sit at the very top of the heap (excluding `mmap`-ed chunks[^5]). Even though they aren't used anymore. Why???
 
 Just to visualize things, the memory layout after a cold startup looked roughly like this:
 
@@ -103,7 +103,7 @@ Just to visualize things, the memory layout after a cold startup looked roughly 
 
 At the front we have the initial allocations made by the backend on startup, then initial frontend allocations (mainly fonts), then the freed scratchpad pages, and finally additional heap allocations made by the frontend.
 
-There are lots of gaps that aren't returned to the OS despite being marked as free. In fact, most of the memory taken by Chilen is empty at this point. It has more holes in it than Swiss cheese.
+There are lots of gaps that aren't returned to the OS, despite being marked as free. In fact, most of the memory taken by Chilen is empty at this point. It has more holes in it than Swiss cheese.
 
 `ptmalloc` doesn't return those empty spaces because they aren't at the end of the heap. If those gaps sat at the end, it would trim them. Otherwise, it won't.
 
@@ -204,7 +204,7 @@ Extraction threads now drop image buffers the second they're no longer necessary
 ## Results
 After the patches, the startup memory spikes were no more! What's more, the idle RAM usage went down from around 260 MiB to roughly 150 MiB on my machine. That's an over 40% improvement!
 
-Success!
+**Success!** ✨
 
 <img
     class="compact"
@@ -216,7 +216,7 @@ Success!
 ## Conclusion
 Is it just me or are those allocators kind of fun? Like, it's nice to learn a bit more about the internals of the OS I use every day, you know?
 
-Anyway, that's it from me for now. Maybe I'll do another post soon™.
+Anyway, that's all from me now. Maybe I'll do another post soon™.
 
 Also, what do you think of the redesign of my site? Is it good? Better than the previous version? Let me know!
 
