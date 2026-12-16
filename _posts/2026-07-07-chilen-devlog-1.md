@@ -4,6 +4,7 @@ title: Fighting the daemon // Chilen devlog 1
 date: 2026-07-07 22:00:00 +0200
 description: Mistakes were made
 image: /assets/images/blog/chilen-devlog-1/cover.webp
+og-image: /assets/images/blog/chilen-devlog-1/cover.png
 image-alt: Gray background with the heading "Chilen", and a freezing face emoji with headphones to the right of it. Below the heading there is a smaller and darker font that reads "I have no idea what I'm doing".
 css: [article]
 ---
@@ -25,7 +26,7 @@ with [MPRIS](https://wiki.archlinux.org/title/MPRIS) and a handful of other nice
 [lyrics synchronization](https://crates.io/crates/lrc_rs).
 
 Here's a quick demonstration:
-<video width="100%" controls>
+<video width="1920" height="1200" controls>
   <source src="/assets/videos/blog/chilen-devlog-1/2026-07-06 14-08-40.mp4" type="video/mp4">
 Your browser does not support the video tag.
 </video>

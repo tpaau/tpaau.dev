@@ -1,9 +1,10 @@
 ---
 layout: subpage
 title: glibc kinda sucks, actually
-date: 2026-12-16T20:35:26 CET
+date: 2026-12-16 20:35:26 +0100
 description: How I reduced memory usage in Chilen by over 40%.
 image: /assets/images/blog/chilen-devlog-2/glibc-sucks.webp
+og-image: /assets/images/blog/chilen-devlog-2/glibc-sucks.png
 image-alt: "A Wojak wearing a 'thinking cap' saying 'this fucking sucks actually' and pointing at a drawing of the GNU head labelled 'The GNU C Library'."
 css: [article, tooltip, code-with-copy, syntax, content-table, note]
 js: [syntax-highlight, code-with-copy, microlighter/microlighter.min]
@@ -169,7 +170,7 @@ if queued_tasks.is_empty() {
 }
 ```
 
-This code is at [`covers/mod.rs` in the backend](https://github.com/Chilen-dev/backend/blob/main/src/music_lib/covers/mod.rs), taken from the dispatcher loop. It's run once every queued task has been handed to a worker, and it makes sure `ptmalloc` returns the free space at the top of the heap to the OS then and there[^7]. After that, subsequent allocations aren't made on top of the freed region - no holes left behind!
+This code is at [`covers/mod.rs` in the backend](https://github.com/Chilen-dev/backend/blob/main/src/music_lib/covers/mod.rs), taken from the dispatcher loop. It's run once every queued task has been handed to a worker, and it makes sure `ptmalloc` hands free memory back to the OS then and there[^7] - both the free space at the top of the heap and the holes in the middle. The heap layout stays the same, but the pages behind those holes are gone from the RSS. No more Swiss cheese!
 
 ---
 
@@ -191,7 +192,7 @@ The cover extraction process is an I/O-bound operation anyway, so there's usuall
 
 It's still blazingly fast.
 
-<video width="100%" controls>
+<video width="1896" height="1136" controls>
   <source src="/assets/videos/blog/chilen-devlog-2/2026-12-16 16-27-40.mp4" type="video/mp4">
 Your browser does not support the video tag.
 </video>
@@ -228,4 +229,4 @@ Also, what do you think of the redesign of my site? Is it good? Better than the 
 [^4]: Cold startup is when no cover images are cached. As opposed to warm startup, where cover images are all cached.
 [^5]: `mmap` maps memory directly from the kernel. Allocations above the mmap threshold bypass the heap, so they're returned to the OS as soon as they're freed.
 [^6]: Resident Set Size, the total amount of physical memory given to the process by the OS.
-[^7]: The argument to `malloc_trim` is how much padding to leave at the top of the heap; `0` asks glibc to release as much free space as it can.
+[^7]: The argument to `malloc_trim` is how much padding to leave at the top of the heap; `0` asks glibc to release as much free space as it can. Under the hood, it shrinks the top of the heap and `madvise`s the free chunks sitting in the middle - those are the ones responsible for our Swiss cheese.
