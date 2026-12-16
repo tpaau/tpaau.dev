@@ -17,6 +17,12 @@ js: [syntax-highlight, code-with-copy, microlighter/microlighter.min]
 
 Lately, getting [Chilen](https://chilen.dev) ready for the first tagged release has been occupying my mind. I started working on the project in December last year, and had a bunch of other projects on the side since, but Chilen remained the main focus.
 
+<img
+    width="1896"
+    height="1136"
+    src="/assets/images/blog/chilen-devlog-2/chilen-screen.webp"
+    alt="Screenshot of Chilen in dark mode. An icon rail on the left links to Home, Favorites, Playlists, Tracks, Albums, Artists and Genres. The center shows the Alt Rock playlist of 195 tracks with a four-panel album art collage, Play and Shuffle buttons, and a track list underneath. The right sidebar shows the now-playing view for 'LOCKED INSIDE' by CYPARISS, Puhf and Scar$, with playback controls and a queue.">
+
 I set myself a goal to release the initial version later this month, as a sort of Christmas gift. I'm just that jolly of a person. It's also a nice round date - a full year of development. See?
 
 ```bash
@@ -182,6 +188,13 @@ I also decided on some additional patches that reduce peak memory usage. Conside
 
 #### Limit maximum extraction thread count to 4
 The cover extraction process is an I/O-bound operation anyway, so there's usually no need to spawn more than 4 threads. Unless you use a crazy fast ramdisk, maybe.
+
+It's still blazingly fast.
+
+<video width="100%" controls>
+  <source src="/assets/videos/blog/chilen-devlog-2/2026-12-16 16-27-40.mp4" type="video/mp4">
+Your browser does not support the video tag.
+</video>
 
 Fewer threads = smaller peak heap usage. Simple as that.
 

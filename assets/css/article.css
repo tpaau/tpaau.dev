@@ -30,12 +30,19 @@ main p:has(> img.compact) {
   padding: var(--spacing-small);
 }
 
-main img {
+main img,
+main video {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 0 auto;
+  margin-inline: auto;
   border-radius: var(--rounding-regular);
+  box-shadow: var(--elevation-1);
+}
+
+main video {
+  max-width: calc(100% - 2 * var(--spacing-regular));
+  margin-block: var(--spacing-regular) calc(var(--spacing-regular) + 0.75rem);
 }
 
 main img.compact {
